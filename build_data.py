@@ -129,6 +129,11 @@ if __name__ == '__main__':
                 if f['move']: x[:2] = f['new']
                 else: out.append([*f['new'], *x[2:]])
         print('修正座標', done)
+    # 用實際道路走向取代「南向北」之類的概略方向，並標出高架(u)與高架旁的平面(d)（見 tools/road_match.py）
+    if os.path.exists('headings.json'):
+        fit = {(x[2], round(x[0], 4), round(x[1], 4), x[3]): x[4:] for x in json.load(open('headings.json', encoding='utf-8'))}
+        for x in out:
+            if v := fit.get((x[6], round(x[0], 4), round(x[1], 4), x[3])): x[3] = v[0]; x[9:] = [v[1]] if v[1] else []
     for n, v in (('cameras.json', out), ('sections.json', sec)):
         open(n, 'w', encoding='utf-8').write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in v) + '\n]\n')
     c = {k: sum(x[8] == k for x in out) for k in 'fptm'}

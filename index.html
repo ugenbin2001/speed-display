@@ -121,7 +121,7 @@ button:focus-visible{outline:3px solid #6ea0ff;outline-offset:3px}
 <button class="go" id="go" disabled>開始</button><button id="demo" class="line" disabled>看模擬行駛</button><p id="mineHead" hidden>自己記錄的移動式地點</p><ul id="mine"></ul></div>
 <script>{
 const $=i=>document.getElementById(i),R=Math.PI/180
-let base=[],secs=[],sec=null,done=null,mine=[],undo=0,note='',noteT=0,cams=[],pos=null,head=null,kmh=null,lock=null,minD=0,good=0,lastT=0,asked=0,rewatched=0,miss=0,watch=null,timer=null,wake=null,running=false,demo=false
+let deck=new Map(),up=false,road={},base=[],secs=[],sec=null,done=null,mine=[],undo=0,note='',noteT=0,cams=[],pos=null,head=null,kmh=null,lock=null,minD=0,good=0,lastT=0,asked=0,rewatched=0,miss=0,watch=null,timer=null,wake=null,running=false,demo=false
 const dist=(a,b,c,d)=>Math.hypot((c-a)*111195,(d-b)*111195*Math.cos((a+c)/2*R))
 const bearing=(a,b,c,d)=>(Math.atan2((d-b)*Math.cos((a+c)/2*R),c-a)/R+360)%360
 const diff=(a,b)=>Math.abs((a-b+540)%360-180)
@@ -135,18 +135,45 @@ function pick(){
   const reach=c=>c[8]==='t'?250:range(kmh)
   // 區間內不再提醒區間測速桿；剛離開時也不提醒終點那支
   // 區間內速限較低的測速點多半在旁邊或高架下方的道路，不蓋掉區間資訊
-  const skip=c=>c[4]==='區間測速'?!!sec||!!done&&dist(done[0],done[1],c[0],c[1])<400:!!sec&&'fp'.includes(c[8])&&c[2]<sec.s[4]
+  const skip=c=>up&&c[9]==='d'&&c[2]<70||(c[4]==='區間測速'?!!sec||!!done&&dist(done[0],done[1],c[0],c[1])<400:!!sec&&'fp'.includes(c[8])&&c[2]<sec.s[4])
   if(lock){const s=see(lock);minD=Math.min(minD,s.d)
     if(!(s.d<minD+40&&s.d<reach(lock)*1.3&&facing(lock)&&!skip(lock)&&(s.a<75||s.d<40)))lock=null}
   let best=null
   // 有速限的最優先，沒有速限的科技執法桿不能蓋掉它
   const rank=c=>c[8]==='f'||c[8]==='p'&&c[2]?0:'pmt'.indexOf(c[8])+1
   for(const c of cams){if(Math.abs(c[0]-la)>.012||Math.abs(c[1]-lo)>.014||!facing(c)||skip(c))continue
-    const s=see(c);if(s.d<=reach(c)&&s.d>20&&s.a<25&&(!best||rank(c)<rank(best.c)||rank(c)===rank(best.c)&&s.d<best.d))best=s}
+    const s=see(c);if(s.d<=reach(c)&&s.d>20&&s.a<(s.d<300?35:25)&&(!best||rank(c)<rank(best.c)||rank(c)===rank(best.c)&&s.d<best.d))best=s}
   // 已鎖定的優先，除非出現更重要的類型（有速限的測速 > 科技執法桿 > 移動式 > 違停）
-  if(lock&&!(best&&rank(best.c)<rank(lock)))return see(lock)
+  // 或同樣重要但更近的
+  if(lock){const l=see(lock);if(!best||rank(best.c)>rank(lock)||rank(best.c)===rank(lock)&&best.d>l.d-30)return l}
   if(best){lock=best.c;minD=best.d}
   return best}
+
+// 高架與平面：GPS 位置重疊，用高度變化、車速和是否離開平面道路判斷。只有很確定在高架上才設 up，不確定就照常提醒
+const cell=(a,o)=>Math.round(a*500)+','+Math.round(o*500)
+function level(la,lo,t,step,alt,ok){
+  const s=road;let hit=null,m=45;s.t??=t
+  for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const p of deck.get(cell(la+i*.002,lo+j*.002))||[]){
+    const d=dist(la,lo,p[0],p[1]),e=head===null?99:Math.abs((head-p[2]+270)%180-90);if(d<m&&e<30){m=d;hit=p}}
+  // 定位中斷後的大跳動不列入判斷
+  if(step>150||t-s.t>5000){road={t};up=up&&step<1500;return}
+  if(!hit){s.t=t;s.off=(s.off||0)+step;s.free=0;if(s.off>150){up=false;s.run=s.time=0;s.alt=[];s.climb=null}return}
+  const dt=(t-s.t)/1000;s.t=t;s.off=0;s.x=(s.x||0)+step
+  // 旁邊沒有平面道路的路段
+  s.free=hit[3]&&m<25&&kmh>30?(s.free||0)+step:0
+  if(s.free>200)up=true
+  // 2 公里都沒有慢下來，平均超過 75，平面道路有紅綠燈做不到
+  if(kmh<45)s.run=s.time=0;else{s.run=(s.run||0)+step;s.time=(s.time||0)+dt}
+  if(s.run>2000&&s.run/s.time*3.6>75)up=true
+  // 250 公尺內爬升或下降約 6 公尺：上下匝道
+  if(ok){s.h=s.h===undefined?alt:s.h+(alt-s.h)*.35;alt=s.h;s.alt=(s.alt||[]).filter(q=>s.x-q[0]<250);const lo=Math.min(alt,...s.alt.map(q=>q[1])),hi=Math.max(alt,...s.alt.map(q=>q[1]));s.alt.push([s.x,alt])
+    if(alt-lo>=5.5&&hi-alt<2)s.climb=s.x;else if(hi-alt>=5.5){up=false;s.climb=null;s.free=s.run=s.time=0;s.alt=[[s.x,alt]]}}
+  // 爬升後 600 公尺內加速到平面道路少見的車速，才算上了高架（避免一般上坡誤判）
+  s.quick=kmh>66?(s.quick||0)+dt:0
+  if(s.climb!=null&&s.x-s.climb<600&&s.quick>=4)up=true
+  // 停下超過 20 秒可能是紅燈，回到不確定
+  s.stop=kmh<5?(s.stop||0)+dt:0
+  if(s.stop>20)up=false}
 
 // 區間測速：通過起點開始計時，平均 = 行駛距離 / 時間
 function track(la,lo,t,step){
@@ -160,7 +187,7 @@ function track(la,lo,t,step){
   for(const s of secs)if(Math.abs(s[0]-la)<.001&&dist(la,lo,s[0],s[1])<60&&diff(head,bearing(s[0],s[1],s[2],s[3]))<80){
     sec={s,m:0,t:0,t0:t,e:1e9};lock=null;return}}
 
-function fix(la,lo,sp,hd,acc,t){
+function fix(la,lo,sp,hd,acc,t,alt,aa){
   sp??=NaN;hd??=NaN // null>=0 會成立，先轉成 NaN
   // 偶爾一筆不準就略過，持續不準才提示
   if(acc>100){if(Date.now()-good>8000)draw(null,'GPS 訊號弱');return}
@@ -173,7 +200,7 @@ function fix(la,lo,sp,hd,acc,t){
   kmh=sp>=0?sp*3.6:0;if(kmh<2)kmh=0
   if(hd>=0&&kmh>8)head=hd
   // 低速時位移太小，保留舊座標才算得出方向
-  if(!pos||kmh>8||dist(pos[0],pos[1],la,lo)>5||t-pos[2]>5000){const m=pos?dist(pos[0],pos[1],la,lo):0;pos=[la,lo,t];track(la,lo,t,m)}
+  if(!pos||kmh>8||dist(pos[0],pos[1],la,lo)>5||t-pos[2]>5000){const m=pos?dist(pos[0],pos[1],la,lo):0;pos=[la,lo,t];track(la,lo,t,m);level(la,lo,t,m,alt,alt!=null&&aa>0&&aa<=12)}
   draw(pick())}
 
 function draw(s,warn){
@@ -233,7 +260,7 @@ document.addEventListener('visibilitychange',()=>{stayOn()
   if(running&&!demo&&document.visibilityState==='visible'){good=rewatched=Date.now();asked=miss=0;listen()}})
 
 function reset(){clearInterval(timer);if(watch!==null)navigator.geolocation.clearWatch(watch)
-  watch=null;pos=head=kmh=lock=sec=done=null;$('start').hidden=true;running=true;good=rewatched=Date.now();lastT=asked=miss=0;draw(null);stayOn()}
+  watch=null;up=false;road={};pos=head=kmh=lock=sec=done=null;$('start').hidden=true;running=true;good=rewatched=Date.now();lastT=asked=miss=0;draw(null);stayOn()}
 function fail(m){running=false;clearInterval(timer);if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;$('start').hidden=false;$('msg').textContent=m}
 $('go').onclick=()=>{demo=false
   if(!navigator.geolocation)return fail('這個瀏覽器不支援定位。')
@@ -244,7 +271,7 @@ const GEO={enableHighAccuracy:true,maximumAge:0,timeout:15000}
 function hear(p){if(!running||demo)return
   const c=p.coords,t=p.timestamp
   if(t<lastT||t===lastT&&kmh>=10)return // 重複或較舊的位置
-  lastT=t;fix(c.latitude,c.longitude,c.speed,c.heading,c.accuracy,t)}
+  lastT=t;fix(c.latitude,c.longitude,c.speed,c.heading,c.accuracy,t,c.altitude,c.altitudeAccuracy)}
 function denied(e){if(e.code===1&&running&&!demo)fail('無法使用定位。請到 iPhone 設定允許 Safari 使用精確位置，再按開始。')}
 function listen(){if(watch!==null)navigator.geolocation.clearWatch(watch)
   watch=navigator.geolocation.watchPosition(hear,denied,GEO)}
@@ -259,10 +286,10 @@ function check(){const now=Date.now(),q=now-good
 // 模擬：用資料裡的真實測速點，沿它的行車方向開過去
 function runDemo(){demo=true;reset()
   const at=(p,h,m)=>[p[0]+Math.cos(h*R)*m/111195,p[1]+Math.sin(h*R)*m/111195/Math.cos(p[0]*R),h]
-  const c=base.find(c=>c[2]===100&&c[3]===180&&c[8]==='f'),t=base.find(c=>c[8]==='p'&&c[2]===50&&c[3]!==null)
+  const c=base.find(c=>c[2]===100&&Math.abs(c[3]-180)<8&&c[8]==='f'&&c[6].startsWith('國道')),t=base.find(c=>c[8]==='p'&&c[2]===50&&c[3]!==null)
   const s=secs.find(s=>s[7].includes('21.4K')),sh=bearing(...s),sl=dist(...s)
   // 四段：固定測速、區間測速、闖紅燈桿、時速 140 燈光。[起點, 終點, 時速, 位置]
-  const legs=[[-1000,250,x=>x<-750?98:x<-450?107:x<-120?115:96,m=>at(c,180,m)],[-450,sl+150,x=>x<700?78:62,m=>at(s,sh,m)],[-450,100,x=>x<-250?48:x<-120?57:46,m=>at(t,t[3],m)],[0,500,x=>x<110?128:x<400?146:125,m=>at([23,122.6],90,m)]]
+  const legs=[[-1000,250,x=>x<-750?98:x<-450?107:x<-120?115:96,m=>at(c,c[3],m)],[-450,sl+150,x=>x<700?78:62,m=>at(s,sh,m)],[-450,100,x=>x<-250?48:x<-120?57:46,m=>at(t,t[3],m)],[0,500,x=>x<110?128:x<400?146:125,m=>at([23,122.6],90,m)]]
   let g=0,x=legs[0][0],T=Date.now()
   const step=()=>{const [,b,v,p]=legs[g],k=v(x),[a,o,h]=p(x);T+=1000;fix(a,o,k/3.6,h,5,T);x+=k/3.6
     if(x>b){g=(g+1)%legs.length;x=legs[g][0];lock=pos=sec=done=null}}
@@ -274,9 +301,12 @@ setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('zh-TW',{h
   if(running&&!demo)check()},1000)
 
 const get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()})
-Promise.all([get('cameras.json'),get('sections.json')]).then(([a,b])=>{base=a;secs=b;load();save()
+Promise.all([get('cameras.json'),get('sections.json'),get('decks.json').catch(()=>[])]).then(([a,b,d])=>{base=a;secs=b
+  for(const p of d){const k=cell(p[0],p[1]);deck.has(k)?deck.get(k).push(p):deck.set(k,[p])}
+  load();save()
   const n=k=>a.filter(c=>c[8]===k).length,m=n('m')
   $('msg').textContent=`已載入 ${n('f')} 個測速點、${n('p')+n('t')} 個闖紅燈與科技執法點${m?`、${m} 個移動式地點`:''}`;$('go').disabled=$('demo').disabled=false
   if(self!==top)runDemo()
+  if(window.TEST)TEST.up=()=>up
 }).catch(()=>{$('msg').textContent='測速點載入失敗，請連上網路後重新開啟。'})
 }</script></body></html>
