@@ -121,7 +121,7 @@ button:focus-visible{outline:3px solid #6ea0ff;outline-offset:3px}
 <button class="go" id="go" disabled>開始</button><button id="demo" class="line" disabled>看模擬行駛</button><p id="mineHead" hidden>自己記錄的移動式地點</p><ul id="mine"></ul></div>
 <script>{
 const $=i=>document.getElementById(i),R=Math.PI/180
-let base=[],secs=[],sec=null,done=null,mine=[],undo=0,note='',noteT=0,cams=[],pos=null,head=null,kmh=null,lock=null,minD=0,lastFix=0,watch=null,timer=null,wake=null,running=false,demo=false
+let base=[],secs=[],sec=null,done=null,mine=[],undo=0,note='',noteT=0,cams=[],pos=null,head=null,kmh=null,lock=null,minD=0,good=0,lastT=0,asked=0,rewatched=0,miss=0,watch=null,timer=null,wake=null,running=false,demo=false
 const dist=(a,b,c,d)=>Math.hypot((c-a)*111195,(d-b)*111195*Math.cos((a+c)/2*R))
 const bearing=(a,b,c,d)=>(Math.atan2((d-b)*Math.cos((a+c)/2*R),c-a)/R+360)%360
 const diff=(a,b)=>Math.abs((a-b+540)%360-180)
@@ -161,8 +161,10 @@ function track(la,lo,t,step){
     sec={s,m:0,t:0,t0:t,e:1e9};lock=null;return}}
 
 function fix(la,lo,sp,hd,acc,t){
-  lastFix=Date.now();sp??=NaN;hd??=NaN // null>=0 會成立，先轉成 NaN
-  if(acc>100){draw(null,'GPS 訊號弱');return}
+  sp??=NaN;hd??=NaN // null>=0 會成立，先轉成 NaN
+  // 偶爾一筆不準就略過，持續不準才提示
+  if(acc>100){if(Date.now()-good>8000)draw(null,'GPS 訊號弱');return}
+  good=Date.now();miss=0
   if(pos){const dt=(t-pos[2])/1000,m=dist(pos[0],pos[1],la,lo)
     if(!(sp>=0)&&dt>.3&&dt<10)sp=m/dt
     if(!(hd>=0)&&m>5)hd=bearing(pos[0],pos[1],la,lo)
@@ -217,7 +219,7 @@ const setMark=u=>{$('mark').classList.toggle('undo',u);$('mark').setAttribute('a
 $('mark').onclick=()=>{
   if(Date.now()<undo){mine.pop();save();undo=0;lock=null;setMark(false);return say('已取消')}
   if(demo)return say('模擬行駛不會記錄')
-  if(!pos||Date.now()-lastFix>5000)return say('GPS 訊號不足，沒有記錄')
+  if(!pos||Date.now()-good>(kmh<10?60000:5000))return say('GPS 訊號不足，沒有記錄')
   const t=new Date().toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
   mine.push([pos[0],pos[1],0,head===null?null:Math.round(head),'可能有移動式測速','',t+' 記錄','','m'])
   if(!save()){mine.pop();save();return say('無法儲存，沒有記錄')}
@@ -226,16 +228,33 @@ $('mark').onclick=()=>{
 
 async function stayOn(){try{if(running&&document.visibilityState==='visible'&&(!wake||wake.released))wake=await navigator.wakeLock.request('screen')}
   catch{if(!demo)$('line2').textContent='無法保持螢幕常亮，請到設定將自動鎖定改為永不'}}
-document.addEventListener('visibilitychange',stayOn)
+document.addEventListener('visibilitychange',()=>{stayOn()
+  // 從神盾切回來時立刻重新定位
+  if(running&&!demo&&document.visibilityState==='visible'){good=rewatched=Date.now();asked=miss=0;listen()}})
 
 function reset(){clearInterval(timer);if(watch!==null)navigator.geolocation.clearWatch(watch)
-  watch=null;pos=head=kmh=lock=sec=done=null;$('start').hidden=true;running=true;lastFix=Date.now();draw(null);stayOn()}
+  watch=null;pos=head=kmh=lock=sec=done=null;$('start').hidden=true;running=true;good=rewatched=Date.now();lastT=asked=miss=0;draw(null);stayOn()}
 function fail(m){running=false;clearInterval(timer);if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;$('start').hidden=false;$('msg').textContent=m}
 $('go').onclick=()=>{demo=false
   if(!navigator.geolocation)return fail('這個瀏覽器不支援定位。')
   reset();draw(null,'等待定位')
-  watch=navigator.geolocation.watchPosition(p=>{const c=p.coords;fix(c.latitude,c.longitude,c.speed,c.heading,c.accuracy,p.timestamp)},
-    e=>{if(e.code===1)fail('無法使用定位。請到 iPhone 設定允許 Safari 使用精確位置，再按開始。')},{enableHighAccuracy:true,maximumAge:0,timeout:15000})}
+listen()}
+
+const GEO={enableHighAccuracy:true,maximumAge:0,timeout:15000}
+function hear(p){if(!running||demo)return
+  const c=p.coords,t=p.timestamp
+  if(t<lastT||t===lastT&&kmh>=10)return // 重複或較舊的位置
+  lastT=t;fix(c.latitude,c.longitude,c.speed,c.heading,c.accuracy,t)}
+function denied(e){if(e.code===1&&running&&!demo)fail('無法使用定位。請到 iPhone 設定允許 Safari 使用精確位置，再按開始。')}
+function listen(){if(watch!==null)navigator.geolocation.clearWatch(watch)
+  watch=navigator.geolocation.watchPosition(hear,denied,GEO)}
+// 手機靜止時很少回報位置，不代表訊號中斷：先主動詢問，確定收不到才提示
+function check(){const now=Date.now(),q=now-good
+  if(q>3000&&now-asked>5000){asked=now;navigator.geolocation.getCurrentPosition(hear,e=>{miss++;denied(e)},{...GEO,timeout:4500})}
+  if(q>10000&&now-rewatched>15000){rewatched=now;listen()}
+  if(!pos){if(q>5000)draw(null,'等待定位')}
+  else if(kmh<10){if(q>20000&&miss>2){lock=null;draw(null,'GPS 訊號中斷')}else if(q>5000){kmh=0;draw(pick())}}
+  else if(q>8000){lock=null;draw(null,'GPS 訊號中斷')}}
 
 // 模擬：用資料裡的真實測速點，沿它的行車方向開過去
 function runDemo(){demo=true;reset()
@@ -252,7 +271,7 @@ $('demo').onclick=runDemo
 document.querySelector('main').onclick=e=>{if(demo&&!e.target.closest('#mark'))fail('按開始使用真實定位。')}
 
 setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false})
-  if(running&&!demo&&Date.now()-lastFix>5000){lock=null;draw(null,'GPS 訊號中斷')}},1000)
+  if(running&&!demo)check()},1000)
 
 const get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()})
 Promise.all([get('cameras.json'),get('sections.json')]).then(([a,b])=>{base=a;secs=b;load();save()
