@@ -10,4 +10,6 @@
 
 臺中市的移動式測速清單沒有座標，`extra.json` 是用道路與門牌資料推算的位置（`tools/`），可能有誤差。道路與門牌來自 Overture Maps Foundation，含 © OpenStreetMap contributors（ODbL）。
 
+部分官方座標與地址不符（例如把度分秒直接寫成小數），`fixes.json` 列出已改正的位置。
+
 數字字型 Orbitron 採用 SIL Open Font License 1.1。

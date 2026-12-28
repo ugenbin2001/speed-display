@@ -120,6 +120,15 @@ if __name__ == '__main__':
             out.append([s[0], s[1], s[4], None, '區間測速', s[6], s[7], '', 'f'])
     # 沒有座標、改用地址定位的地點（見 tools/geocode_taichung.py）
     if os.path.exists('extra.json'): out += json.load(open('extra.json', encoding='utf-8'))
+    # 官方座標與地址不符的測速點（見 tools/check_positions.py）；官方改正座標後就不再套用
+    if os.path.exists('fixes.json'):
+        done = 0
+        for f in json.load(open('fixes.json', encoding='utf-8')):
+            for x in [x for x in out if x[6] == f['address'] and metres(x[0], x[1], *f['old']) < 5]:
+                done += 1
+                if f['move']: x[:2] = f['new']
+                else: out.append([*f['new'], *x[2:]])
+        print('修正座標', done)
     for n, v in (('cameras.json', out), ('sections.json', sec)):
         open(n, 'w', encoding='utf-8').write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in v) + '\n]\n')
     c = {k: sum(x[8] == k for x in out) for k in 'fptm'}
