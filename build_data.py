@@ -118,6 +118,8 @@ if __name__ == '__main__':
     for s in sec:
         if not any(x[4] == '區間測速' and metres(s[0], s[1], x[0], x[1]) < 150 for x in out):
             out.append([s[0], s[1], s[4], None, '區間測速', s[6], s[7], '', 'f'])
+    # 沒有座標、改用地址定位的地點（見 tools/geocode_taichung.py）
+    if os.path.exists('extra.json'): out += json.load(open('extra.json', encoding='utf-8'))
     for n, v in (('cameras.json', out), ('sections.json', sec)):
         open(n, 'w', encoding='utf-8').write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in v) + '\n]\n')
     c = {k: sum(x[8] == k for x in out) for k in 'fptm'}

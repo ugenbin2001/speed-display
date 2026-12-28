@@ -8,4 +8,6 @@
 
 更新資料：把 `sources.json` 列出的檔案存成 `raw/<編號>.csv`，再執行 `python3 build_data.py`。
 
+臺中市的移動式測速清單沒有座標，`extra.json` 是用道路與門牌資料推算的位置（`tools/`），可能有誤差。道路與門牌來自 Overture Maps Foundation，含 © OpenStreetMap contributors（ODbL）。
+
 數字字型 Orbitron 採用 SIL Open Font License 1.1。
