@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>測速行車畫面</title>
+<meta name="claude:search" content="A full-screen driving display for a phone in a car mount, in Traditional Chinese. A thin-line racing-style gauge on black, scaled 0 to 250, shows GPS speed in huge numerals with a thin white sweep. Near speed cameras in Taiwan it adds distance, the limit sign and an edge progress bar, turns dark red over the limit and yellow more than 10 km/h over. At 140 km/h the left and right edges flash red and blue. It tracks average speed in section control zones, flags other automated enforcement and saves mobile camera spots. Includes a simulated drive. Also called a speed camera HUD.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="測速畫面"><meta name="theme-color" content="#000">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+/* 數字字型 Orbitron，SIL Open Font License 1.1 */
+@font-face{font-family:Orb;font-weight:800;src:url(data:font/woff2;base64,d09GMgABAAAAAAVoAA8AAAAAC2gAAAUQAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAG1ocKgZgP1NUQVQqAGoRCAqLGIhJATYCJANMCygABCAFhDQHIAwHG+kIUZQwThTEjwTTLXdSCC9dfI1CsKku/VjRUgbPU13V+z8qq6cz2qhWxiw0AI/SSs4cE7fViciVOQeklsvL5opJsSLS1DF4d6cej0wHYzfl4P9cqmZMS/AsEyMSisYs9zPX7NhgJ1igsYf21SqwqAXqq+kaBn3MRCIMW67XwyW+90AE8KnXRHXrsTwS4lP3BxYhkgB4OfQ8+bBnEQI0hASqlaLNADOFvKUEg6LxCUyRk4sH8tSskbp3Qt81KSzoFzoYgr63i5GRNBtOFxXgjyAvSTylmPdLnInq4BfYutpNT4EUCpG7FxQggQrUq48qQZMFIOKZFB4vmKang/4Gw0AEOTJoIKVmYEihMz8GUirqzp+Jf0Z8Lj4fT44nxhMggSz6W+YSyUEicUw2APkIIEBQipCLUAsAJAAAQRDMrV6b0RgvL/C/wpzKwrS0Rne2yUjcWp2ZVZObW5vleV6aZyXNkvnl8d2ob96f4Gd8MQ71f0jtIEv/AfgDfax42SicP2Zbyn5x4oKY9y+etJkn7nzpe+eO+RmDpFVMFHOfPMrZbsV08ofZhIXi9sKsXtL58MVbe343vLfr3GfF98bbbOwXJ/aIWFsZtLCEE47HJxUsXs3ybZkiGfKoVYvPI2KFLJdlssnKBvnJ5wEs16lHzBh5xkEK0DlPpniGViToEmnq3p9ZPmGGKGMc3l3quH1xuFK+nHveYT5gcVRlNxmlbe9FCURFo8YcsCzNsJEwGGdv+WRLHhskkkkLNNxxT/D7s8HGcJXWmXptqqsmWiYNO3R57O03frtM5bHGOsOu0IJu+xr/fi+WcdDUqaKCNNVDuiUH3d9Bt2CxCzr/4Za4Pw6XWxz4VH+bK/ecwHBtYmoXL+J+tx+XH/h3w/ab/qRTtKbIPfubm6dNdeyAn+FpEbb3li4JOjU862Zbnk5BgMC/sXqTkL3u92eDJtFtWoff7gvTRDdH002tfqR15oMJT7OoLcOLRe63e93ojMatNadsUnBvpyBYyi7Wbflg/+QPvn4gemDdg124sJqDjP5m4R3p1V+VdJMlB8ImJu19Dc0LOjV8e9zUQIhuSYBmQwb3oXDPqX5v0M6TqpsGsnhfE2m+nlGNvfbiKO211uyJDrvf7m3claFrat6c596dmx8us6v2xEf3LqyvvTOJlMKAEtYMbWK+8koFS0UH+e1V2Fc3f+WjTU2dfqh1Zm7jb551k9y9nRrcEnd47nUb1isx08mlzBkFUU+Dln5hamlB2Ltpvp4ojL5eb7+3JOPOtPlx7Jm2tLlJND0CAAGULp+vajv23ux2vzUy5juAIybzHoDr1f3GxvO4zMs0V4AkCoDA29Pk3Qug/fcjBsK+VL78qkCn0UI/GejmzGm60Fo+RUwHWps2NNcrJM3KZrTWcRjIP2U0tNP20sJbi6WTVI+2tUUgQL4DlnaYdFqte6bzAhpJpAO/A5Mv5PjzlSxJ8g0tKuAnSNWH71HWE7wkqT4SEMiQea/tkdcqpmyOlEclUwRAU11DHzhSILDhuVEFPDYL2BpqbdPew9xjYcEpXTw+kKfbLeDwDdXUyFSQOqzdVXc2U835u5ABXclCyCapsZPWF5SBmOZ0YA/5kCeCHsACCnLSa1fmBH44f04+dk61AiEIWM1w5Wmqqj+G9MjaZsCeG5V5KoHjQ4SB9wwfj16tykRTIw9e4A/knUuSpK8m7O2bHmgAiKfR1Cs3FX+8ivkaAA==) format('woff2')}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#000;color:#fff;font:600 18px/1.4 -apple-system,"Helvetica Neue",Arial,"PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+body{transition:background .3s}
+body,#start{background:#050506}
+body.over{background:#6a0a1f}
+body.hot{background:#ffc800}
+.line{background:none;border:1px solid #ffffff59}
+/* 時速 140 以上：左紅右藍交替閃爍，每側每 0.9 秒一次 */
+.lamp{position:fixed;top:0;bottom:0;width:34vw;opacity:0;pointer-events:none}
+#red{left:0;background:linear-gradient(90deg,#ff0022,#ff002299 35%,#ff002200)}
+#blue{right:0;background:linear-gradient(270deg,#0a3cff,#0a3cff99 35%,#0a3cff00)}
+.fast .lamp{animation:lamp .9s linear infinite}.fast #blue{animation-delay:-.45s}
+@keyframes lamp{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
+#bar{position:fixed;z-index:1;width:8px;right:calc(8px + env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));bottom:calc(16px + env(safe-area-inset-bottom));background:#ffffff1f;overflow:hidden;visibility:hidden}
+.near #bar{visibility:visible}.over #bar{background:#0000004d}
+#fill{height:100%;background:#f5254d;transform:scaleY(0);transform-origin:bottom;transition:transform 1s linear}
+.maybe #fill{background:#ffb020}.tech #fill{background:#9aa1a9}.over #fill{background:#fff}
+#dial{position:relative;width:min(100cqw,138.4cqh);aspect-ratio:216/156}
+#gauge{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* 白色帶：長度就是目前時速 */
+#band{--a:0deg;position:absolute;left:10.88%;width:78.24%;aspect-ratio:1;top:9.94%;border-radius:50%;transition:--a 1s linear;
+background:conic-gradient(from -120deg,#fff var(--a),#0000 var(--a));
+-webkit-mask:radial-gradient(closest-side,#0000 90.2%,#000 90.7%);mask:radial-gradient(closest-side,#0000 90.2%,#000 90.7%)}
+#gauge path{fill:none}#track{stroke:url(#gLine);stroke-width:1.3}
+#zone{stroke:#f5254d;stroke-width:1.6}#zone2{stroke:#f5254d;stroke-width:4}
+.over #zone{stroke:#fff}.over #zone2{stroke:#ffffff40}
+/* 超過速限 10 公里的門檻與特效 */
+#notch{stroke:#f5254d;stroke-width:2.6}.over #notch{stroke:#ffd800}
+#hot{stroke:#ffd800;stroke-width:11}#glow{stroke:#ffd800;stroke-width:24;opacity:.3}
+.over.hot #hot,.over.hot #glow{stroke:#d0142c}
+#ticks line{stroke:#ffffff80;stroke-width:1}#tick{fill:#050506;stroke:#f5254d;stroke-width:1.8}.over #tick{fill:#6a0a1f;stroke:#fff}
+#gauge text{fill:#fff;text-anchor:middle;font-size:11px}
+#kmh,#dist{font-family:Orb,-apple-system,Arial,sans-serif;font-weight:800;letter-spacing:0}.over #gauge .n{fill:#fff}
+#gauge #kmh{font-size:64px}
+#gauge .u,#cam .unit{fill:#ffffff8c;color:#ffffff8c}.over #gauge .u,.over #cam .unit{fill:#fff;color:#fff}
+#gauge .n{font-family:Orb,Arial,sans-serif;font-weight:800;font-size:9px;fill:#ffffff99}
+main{position:relative;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;
+padding:calc(16px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left))}
+header{display:flex;justify-content:space-between;gap:16px;font-size:18px;min-height:26px}
+#stage{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:3vh;text-align:center}
+.num{font-weight:800;line-height:.86;letter-spacing:-.04em;font-variant-numeric:tabular-nums;padding-top:.08em}
+#speed{align-self:center;width:100%;height:100%;max-height:min(70vw,46vh);container-type:size;display:grid;place-items:center}
+.unit{font-size:24px}
+/* 提示框大小固定，沒有測速點時只是隱形，不影響其他元素的位置 */
+#cam{width:min(70vw,42vh);height:calc(min(18vw,10vh) + 22px);border-block:1px solid #ffffff40;display:flex;align-items:center;justify-content:center;gap:4vw}
+#cam[hidden]{display:flex!important;visibility:hidden}
+#cam .unit{font-size:16px}
+#dist{font-size:min(10.5vw,6vh);width:3.4em}
+#sign{width:min(18vw,10vh);aspect-ratio:1;flex:none;border-radius:50%;background:#fff;color:#111;border:min(2.1vw,1.2vh) solid #d0142c;display:grid;place-items:center;font-size:min(8.4vw,4.7vh)}
+#sign.wide{letter-spacing:-.06em;font-size:min(6.4vw,3.6vh)}
+.over #sign{outline:4px solid #fff}
+footer{text-align:center;font-size:20px;display:grid;gap:10px;align-items:end}
+footer>div{height:76px;overflow:hidden}
+#line1{display:block;height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#line2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35}
+#mark{width:64px;height:64px;min-height:0;padding:0;border-radius:50%;justify-self:center;display:grid;place-items:center}
+#mark svg{width:40px;height:40px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#mark .b,#mark.undo .a{display:none}#mark.undo .b{display:block}#mark.undo{background:#f5254d;border-color:#f5254d}
+#mine{display:grid;gap:8px;list-style:none;margin:0;padding:0}#mine li{display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:16px}#mine button{min-height:44px;padding:0 16px;flex:none}
+footer small{font-size:16px;font-weight:600}
+#start{position:fixed;inset:0;background:#000;display:grid;align-content:safe center;gap:16px;padding:32px max(24px,calc(50vw - 240px));overflow:auto}
+h1{font-size:40px;line-height:1.1;margin:0}p{margin:0}
+button{font:inherit;min-height:60px;border-radius:32px;color:#fff;cursor:pointer}
+/* 超速 10 公里以上：黃底，文字與儀表改黑色 */
+.over.hot main{color:#000}
+.over.hot #gauge text,.over.hot #gauge .n,.over.hot #gauge .u{fill:#000}
+.over.hot #cam .unit{color:#000}
+.over.hot #gLine stop{stop-color:#000}
+.over.hot #band{background:conic-gradient(from -120deg,#000 var(--a),#0000 var(--a))}
+.over.hot #ticks line{stroke:#00000080}
+.over.hot #zone{stroke:#000}
+.over.hot #zone2{stroke:#d0142c}
+.over.hot #notch{stroke:#d0142c}
+.over.hot #tick{fill:#ffc800;stroke:#000}
+.over.hot #bar{background:#00000026}
+.over.hot #fill{background:#000}
+.over.hot #cam{border-color:#00000059}
+.over.hot #sign{outline-color:#000}
+.over.hot .line{border-color:#0009}
+.over.hot #mark:not(.undo) svg{stroke:#000}
+button.go{background:#fffffff0;color:#000;font-size:22px}
+button:focus-visible{outline:3px solid #6ea0ff;outline-offset:3px}
+@media(orientation:landscape){
+#stage{grid-template:minmax(0,1fr)/minmax(0,1fr) auto;gap:4vw;align-items:center}
+#speed{max-height:72vh}
+#cam{flex-direction:column;gap:2vh;width:min(19vw,42vh);height:50vh}#dist{font-size:min(4.9vw,10vh)}
+#sign{width:min(11vw,22vh);font-size:min(5vw,10vh);border-width:min(1.3vw,2.6vh)}#sign.wide{font-size:min(3.9vw,7.8vh)}
+#start{gap:12px}h1{font-size:32px}footer{grid-template-columns:minmax(0,1fr) auto}footer>div{text-align:left;height:54px}#line2{-webkit-line-clamp:1}#mark{width:54px;height:54px}}
+@media(prefers-reduced-motion:reduce){.fast .lamp{animation:none;opacity:1}#fill,#band,body{transition:none}}
+</style></head><body>
+<div class="lamp" id="red"></div><div class="lamp" id="blue"></div><div id="bar"><div id="fill"></div></div>
+<main><header><span id="state">等待定位</span><span id="clock"></span></header>
+<div id="stage">
+<div id="speed"><div id="dial"><div id="band"></div><svg id="gauge" viewBox="-8 0 216 156" role="img" aria-label="時速">
+<defs><linearGradient id="gLine" gradientUnits="userSpaceOnUse" x1="16" x2="184" y1="0" y2="0"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient></defs>
+<path id="track" d="M27.25 142.00A84 84 0 1 1 172.75 142.00"/><path id="zone" d="M27.25 142.00A84 84 0 1 1 172.75 142.00" pathLength="250" stroke-dasharray="0 999"/><path id="zone2" d="M27.25 142.00A84 84 0 1 1 172.75 142.00" pathLength="250" stroke-dasharray="0 999"/><path id="glow" d="M30.28 140.25A80.5 80.5 0 1 1 169.72 140.25" pathLength="250" stroke-dasharray="0 999"/><path id="hot" d="M30.28 140.25A80.5 80.5 0 1 1 169.72 140.25" pathLength="250" stroke-dasharray="0 999"/><g id="ticks"><line x1="100" x2="100" y1="12.5" y2="16" transform="rotate(-120 100 100)"/><line x1="100" x2="100" y1="12.5" y2="16" transform="rotate(-72 100 100)"/><line x1="100" x2="100" y1="12.5" y2="16" transform="rotate(-24 100 100)"/><line x1="100" x2="100" y1="12.5" y2="16" transform="rotate(24 100 100)"/><line x1="100" x2="100" y1="12.5" y2="16" transform="rotate(72 100 100)"/><line x1="100" x2="100" y1="12.5" y2="16" transform="rotate(120 100 100)"/></g><text class="n" x="16.0" y="152.0">0</text><text class="n" x="5.8" y="72.9">50</text><text class="n" x="61.4" y="16.7">100</text><text class="n" x="138.6" y="16.7">150</text><text class="n" x="195.1" y="72.6">200</text><text class="n" x="184.9" y="152.5">250</text>
+<line id="notch" x1="100" x2="100" y1="10" y2="28"/><circle id="tick" cx="100" cy="16" r="4.2"/><text id="kmh" x="100" y="118">--</text><text class="u" x="100" y="136">km/h</text></svg></div></div>
+<div id="cam" hidden><div><div class="num" id="dist"></div><div class="unit" id="dunit">公尺</div></div><div class="num" id="sign"></div></div></div>
+<footer><div><span id="line1"></span><small id="line2"></small></div><button id="mark" class="line" aria-label="記錄移動式測速">
+<svg class="a" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h2.6L7 3.5h4l1.4 2H15V13H3z"/><circle cx="9" cy="9" r="2.2"/><path d="M9 13v3M9 16l-4 5M9 16l4 5M19 7v6M16 10h6"/></svg>
+<svg class="b" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4"/></svg></button></footer></main>
+<div id="start"><h1>測速行車畫面</h1>
+<p>手機固定好、停車時再按開始。請讓神盾留在背景負責語音。看到移動式測速時，請乘客按下方的圓形相機按鈕記錄位置。</p>
+<p id="msg" role="status">正在載入測速點</p>
+<button class="go" id="go" disabled>開始</button><button id="demo" class="line" disabled>看模擬行駛</button><p id="mineHead" hidden>自己記錄的移動式地點</p><ul id="mine"></ul></div>
+<script>{
+const $=i=>document.getElementById(i),R=Math.PI/180
+let base=[],secs=[],sec=null,done=null,mine=[],undo=0,note='',noteT=0,cams=[],pos=null,head=null,kmh=null,lock=null,minD=0,lastFix=0,watch=null,timer=null,wake=null,running=false,demo=false
+const dist=(a,b,c,d)=>Math.hypot((c-a)*111195,(d-b)*111195*Math.cos((a+c)/2*R))
+const bearing=(a,b,c,d)=>(Math.atan2((d-b)*Math.cos((a+c)/2*R),c-a)/R+360)%360
+const diff=(a,b)=>Math.abs((a-b+540)%360-180)
+const range=v=>Math.min(1200,Math.max(400,v/3.6*30))
+
+// 找前方測速點：鎖定後直到通過才換下一個
+function pick(){
+  if(head===null)return null
+  const [la,lo]=pos,see=c=>({c,d:dist(la,lo,c[0],c[1]),a:diff(head,bearing(la,lo,c[0],c[1]))})
+  const facing=c=>c[3]===null||diff(head,c[3])<=75
+  const reach=c=>c[8]==='t'?250:range(kmh)
+  // 區間內不再提醒區間測速桿；剛離開時也不提醒終點那支
+  // 區間內速限較低的測速點多半在旁邊或高架下方的道路，不蓋掉區間資訊
+  const skip=c=>c[4]==='區間測速'?!!sec||!!done&&dist(done[0],done[1],c[0],c[1])<400:!!sec&&'fp'.includes(c[8])&&c[2]<sec.s[4]
+  if(lock){const s=see(lock);minD=Math.min(minD,s.d)
+    if(!(s.d<minD+40&&s.d<reach(lock)*1.3&&facing(lock)&&!skip(lock)&&(s.a<75||s.d<40)))lock=null}
+  let best=null
+  // 有速限的最優先，沒有速限的科技執法桿不能蓋掉它
+  const rank=c=>c[8]==='f'||c[8]==='p'&&c[2]?0:'pmt'.indexOf(c[8])+1
+  for(const c of cams){if(Math.abs(c[0]-la)>.012||Math.abs(c[1]-lo)>.014||!facing(c)||skip(c))continue
+    const s=see(c);if(s.d<=reach(c)&&s.d>20&&s.a<25&&(!best||rank(c)<rank(best.c)||rank(c)===rank(best.c)&&s.d<best.d))best=s}
+  // 已鎖定的優先，除非出現更重要的類型（有速限的測速 > 科技執法桿 > 移動式 > 違停）
+  if(lock&&!(best&&rank(best.c)<rank(lock)))return see(lock)
+  if(best){lock=best.c;minD=best.d}
+  return best}
+
+// 區間測速：通過起點開始計時，平均 = 行駛距離 / 時間
+function track(la,lo,t,step){
+  if(sec){sec.m+=step;sec.t=(t-sec.t0)/1000
+    const e=dist(la,lo,sec.s[2],sec.s[3]),L=sec.s[5];sec.e=Math.min(sec.e,e)
+    if(sec.m>L*.7&&(e<60||sec.e<150&&e>sec.e+30)){done=[sec.s[2],sec.s[3]];sec=null}
+    else if(sec.m>L*1.2+200||sec.t>3600)sec=null // 中途離開
+    return}
+  if(done&&dist(la,lo,done[0],done[1])>400)done=null
+  if(head===null)return
+  for(const s of secs)if(Math.abs(s[0]-la)<.001&&dist(la,lo,s[0],s[1])<60&&diff(head,bearing(s[0],s[1],s[2],s[3]))<80){
+    sec={s,m:0,t:0,t0:t,e:1e9};lock=null;return}}
+
+function fix(la,lo,sp,hd,acc,t){
+  lastFix=Date.now();sp??=NaN;hd??=NaN // null>=0 會成立，先轉成 NaN
+  if(acc>100){draw(null,'GPS 訊號弱');return}
+  if(pos){const dt=(t-pos[2])/1000,m=dist(pos[0],pos[1],la,lo)
+    if(!(sp>=0)&&dt>.3&&dt<10)sp=m/dt
+    if(!(hd>=0)&&m>5)hd=bearing(pos[0],pos[1],la,lo)
+    
+    if(!(sp>=0)&&dt<=.3)return}
+  kmh=sp>=0?sp*3.6:0;if(kmh<2)kmh=0
+  if(hd>=0&&kmh>8)head=hd
+  // 低速時位移太小，保留舊座標才算得出方向
+  if(!pos||kmh>8||dist(pos[0],pos[1],la,lo)>5||t-pos[2]>5000){const m=pos?dist(pos[0],pos[1],la,lo):0;pos=[la,lo,t];track(la,lo,t,m)}
+  draw(pick())}
+
+function draw(s,warn){
+  const b=document.body.classList,k=s&&s.c[8],lim=s?s.c[2]:0
+  const pole=k==='f'||k==='p',inSec=!warn&&sec&&!pole,avg=inSec?(sec.t>5?sec.m/sec.t*3.6:kmh):0
+  const over=inSec?avg>sec.s[4]+.5:!!s&&k!=='t'&&lim>0&&Math.round(kmh)>lim
+  // 超過速限 10 公里以上
+  const hot=over&&(inSec?avg>sec.s[4]+10:Math.round(kmh)>lim+10)
+  const show=inSec||!!s,sign=inSec?sec.s[4]:k==='t'?0:lim
+  // 降到 137 以下才熄燈，避免在 140 附近忽亮忽滅
+  b.toggle('fast',!warn&&kmh!==null&&Math.round(kmh)>=(b.contains('fast')?137:140))
+  b.toggle('over',over);b.toggle('hot',hot);b.toggle('maybe',k==='m'&&!inSec);b.toggle('near',show);b.toggle('tech',k==='t'&&!inSec)
+  $('cam').hidden=!show;$('sign').hidden=!sign;$('sign').textContent=sign;$('sign').classList.toggle('wide',sign>99)
+  $('kmh').textContent=warn||kmh===null?'--':Math.round(kmh)
+  // 儀表 0 到 250，共 240 度：色帶是目前時速，外圈紅色是超過速限的範圍
+  $('band').style.setProperty('--a',(warn||kmh===null?0:Math.min(250,kmh)*.96)+'deg')
+  // 速限到 +10 是橘色細圈，超過 +10 是紅色粗圈；時速越過 +10 的部分變成亮黃色
+  const arc=(i,a,b)=>$(i).setAttribute('stroke-dasharray',sign&&b>a?`0 ${a} ${b-a} 999`:'0 999'),v=warn?0:Math.min(250,kmh||0)
+  arc('zone',sign,sign+10);arc('zone2',sign+10,250);arc('hot',sign+10,v);arc('glow',sign+10,v)
+  for(const [i,x] of [['tick',sign],['notch',sign+10]]){$(i).style.display=sign?'':'none';$(i).setAttribute('transform',`rotate(${x*.96-120} 100 100)`)}
+  const st=warn||(over?(inSec?'平均超速':'已超速')+(hot?' 10 公里以上':''):k==='p'&&!lim&&!inSec?'此處無速限資料':demo?'':'GPS 正常')
+  $('state').textContent=demo?'模擬行駛'+(st?'，'+st:''):st
+  let f=0,l1='',l2=''
+  if(inSec){const left=Math.max(0,sec.s[5]-sec.m);f=Math.max(.04,1-left/sec.s[5])
+    $('dist').textContent=Math.round(avg);$('dunit').textContent='平均 km/h'
+    l1=`區間測速，剩 ${left<950?Math.round(left/10)*10+' 公尺':(left/1000).toFixed(1)+' 公里'}`;l2=sec.s[7]
+  }else if(s){f=Math.max(.04,1-s.d/(k==='t'?250:range(kmh)))
+    $('dist').textContent=s.d<50?Math.round(s.d):Math.round(s.d/10)*10;$('dunit').textContent='公尺'
+    l1=k==='t'||k==='p'?(s.c[4].startsWith('闖紅燈')&&!s.c[4].includes('、')?'':'科技執法：')+s.c[4].split('、').slice(0,2).join('、')+(s.c[4].split('、').length>2?'等':''):s.c[4]
+    l2=s.c[6].startsWith(s.c[5])?s.c[6]:s.c[5]+s.c[6]
+  }else l1=warn?'':head===null?'車輛移動後開始偵測':'前方沒有已登錄的測速點'
+  $('fill').style.transform=`scaleY(${f})`
+  $('line1').textContent=Date.now()<noteT?note:l1;$('line2').textContent=l2}
+
+// 自己記錄的移動式地點，只存在這支手機
+function load(){try{mine=JSON.parse(localStorage.getItem('mobile')||'[]')}catch{mine=[]}}
+function save(){let ok=true;try{localStorage.setItem('mobile',JSON.stringify(mine))}catch{ok=false}
+  cams=base.concat(mine);$('mineHead').hidden=!mine.length;$('mine').replaceChildren(...mine.map((c,i)=>{
+    const li=document.createElement('li'),b=document.createElement('button');li.append(c[6]);b.textContent='刪除';b.className='line'
+    b.onclick=()=>{mine.splice(i,1);save()};li.append(b);return li}));return ok}
+function say(t){note=t;noteT=Date.now()+4000;$('line1').textContent=t}
+const setMark=u=>{$('mark').classList.toggle('undo',u);$('mark').setAttribute('aria-label',u?'取消這次記錄':'記錄移動式測速')}
+$('mark').onclick=()=>{
+  if(Date.now()<undo){mine.pop();save();undo=0;lock=null;setMark(false);return say('已取消')}
+  if(demo)return say('模擬行駛不會記錄')
+  if(!pos||Date.now()-lastFix>5000)return say('GPS 訊號不足，沒有記錄')
+  const t=new Date().toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
+  mine.push([pos[0],pos[1],0,head===null?null:Math.round(head),'可能有移動式測速','',t+' 記錄','','m'])
+  if(!save()){mine.pop();save();return say('無法儲存，沒有記錄')}
+  say('已記錄，再按一次可取消');undo=Date.now()+6000;setMark(true)
+  setTimeout(()=>{if(Date.now()>=undo)setMark(false)},6100)}
+
+async function stayOn(){try{if(running&&document.visibilityState==='visible'&&(!wake||wake.released))wake=await navigator.wakeLock.request('screen')}
+  catch{if(!demo)$('line2').textContent='無法保持螢幕常亮，請到設定將自動鎖定改為永不'}}
+document.addEventListener('visibilitychange',stayOn)
+
+function reset(){clearInterval(timer);if(watch!==null)navigator.geolocation.clearWatch(watch)
+  watch=null;pos=head=kmh=lock=sec=done=null;$('start').hidden=true;running=true;lastFix=Date.now();draw(null);stayOn()}
+function fail(m){running=false;clearInterval(timer);if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;$('start').hidden=false;$('msg').textContent=m}
+$('go').onclick=()=>{demo=false
+  if(!navigator.geolocation)return fail('這個瀏覽器不支援定位。')
+  reset();draw(null,'等待定位')
+  watch=navigator.geolocation.watchPosition(p=>{const c=p.coords;fix(c.latitude,c.longitude,c.speed,c.heading,c.accuracy,p.timestamp)},
+    e=>{if(e.code===1)fail('無法使用定位。請到 iPhone 設定允許 Safari 使用精確位置，再按開始。')},{enableHighAccuracy:true,maximumAge:0,timeout:15000})}
+
+// 模擬：用資料裡的真實測速點，沿它的行車方向開過去
+function runDemo(){demo=true;reset()
+  const at=(p,h,m)=>[p[0]+Math.cos(h*R)*m/111195,p[1]+Math.sin(h*R)*m/111195/Math.cos(p[0]*R),h]
+  const c=base.find(c=>c[2]===100&&c[3]===180&&c[8]==='f'),t=base.find(c=>c[8]==='p'&&c[2]===50&&c[3]!==null)
+  const s=secs.find(s=>s[7].includes('21.4K')),sh=bearing(...s),sl=dist(...s)
+  // 四段：固定測速、區間測速、闖紅燈桿、時速 140 燈光。[起點, 終點, 時速, 位置]
+  const legs=[[-1000,250,x=>x<-750?98:x<-450?107:x<-120?115:96,m=>at(c,180,m)],[-450,sl+150,x=>x<700?78:62,m=>at(s,sh,m)],[-450,100,x=>x<-250?48:x<-120?57:46,m=>at(t,t[3],m)],[0,500,x=>x<110?128:x<400?146:125,m=>at([23,122.6],90,m)]]
+  let g=0,x=legs[0][0],T=Date.now()
+  const step=()=>{const [,b,v,p]=legs[g],k=v(x),[a,o,h]=p(x);T+=1000;fix(a,o,k/3.6,h,5,T);x+=k/3.6
+    if(x>b){g=(g+1)%legs.length;x=legs[g][0];lock=pos=sec=done=null}}
+  step();timer=setInterval(step,1000)}
+$('demo').onclick=runDemo
+document.querySelector('main').onclick=e=>{if(demo&&!e.target.closest('#mark'))fail('按開始使用真實定位。')}
+
+setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false})
+  if(running&&!demo&&Date.now()-lastFix>5000){lock=null;draw(null,'GPS 訊號中斷')}},1000)
+
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()})
+Promise.all([get('cameras.json'),get('sections.json')]).then(([a,b])=>{base=a;secs=b;load();save()
+  const n=k=>a.filter(c=>c[8]===k).length,m=n('m')
+  $('msg').textContent=`已載入 ${n('f')} 個測速點、${n('p')+n('t')} 個闖紅燈與科技執法點${m?`、${m} 個移動式地點`:''}`;$('go').disabled=$('demo').disabled=false
+  if(self!==top)runDemo()
+}).catch(()=>{$('msg').textContent='測速點載入失敗，請連上網路後重新開啟。'})
+}</script></body></html>
