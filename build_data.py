@@ -182,6 +182,10 @@ if __name__ == '__main__':
     if os.path.exists('ramps.json'): out += json.load(open('ramps.json', encoding='utf-8'))
     # 省道「前有測速取締」警告牌，前方沒有固定桿的地點（見 tools/warning_signs.py）
     if os.path.exists('signs.json'): out += json.load(open('signs.json', encoding='utf-8'))
+    # 國道警察各隊取締點，由里程換算座標（見 tools/freeway_mobile.py）；同向 200 公尺內已有固定桿的不重複
+    if os.path.exists('freeway.json'):
+        fix = [x for x in out if x[8] == 'f' and x[6].startswith(('國道', '台2己'))]
+        out += [g for g in json.load(open('freeway.json', encoding='utf-8')) if not any(metres(x[0], x[1], g[0], g[1]) < 200 and (x[3] is None or abs((x[3] - g[3] + 540) % 360 - 180) < 75) for x in fix)]
     for n, v in (('cameras.json', out), ('sections.json', sec)):
         open(n, 'w', encoding='utf-8').write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in v) + '\n]\n')
     c = {k: sum(x[8] == k for x in out) for k in 'fptm'}
