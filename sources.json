@@ -172,7 +172,8 @@
   "mode": "tech",
   "city": "高雄市",
   "name": "高雄市115年租賃式車不停讓行人科技執法地點",
-  "url": "https://data.kcg.gov.tw/File/DirectDownload/b026de91-efa3-46bb-8b95-4c20c8854936"
+  "url": "https://data.kcg.gov.tw/File/DirectDownload/b026de91-efa3-46bb-8b95-4c20c8854936",
+  "skip_t": true
  },
  {
   "id": "171261",
@@ -221,7 +222,8 @@
   "mode": "fixed",
   "city": "新竹縣",
   "name": "新竹縣政府警察局固定測速設置地點",
-  "url": "https://ws.hsinchu.gov.tw/001/Upload/1/opendata/8774/2786/daf2e188-b52f-4c91-87b7-bb13ad7b5bb8.csv"
+  "url": "https://ws.hsinchu.gov.tw/001/Upload/1/opendata/8774/2786/daf2e188-b52f-4c91-87b7-bb13ad7b5bb8.csv",
+  "skip_t": true
  },
  {
   "id": "173210",
@@ -278,5 +280,77 @@
   "city": "臺東縣",
   "name": "臺東縣科技執法偵測設置地點",
   "url": "https://data.gov.tw/dataset/179389"
+ },
+ {
+  "id": "164507",
+  "mode": "tech",
+  "city": "新北市",
+  "name": "路口安全自動偵測系統(科技執法)",
+  "url": "https://data.ntpc.gov.tw/api/datasets/b34dbd89-85a9-4489-bf6c-065537661638/csv/file",
+  "skip_t": true
+ },
+ {
+  "id": "25935",
+  "mode": "fixed",
+  "city": "桃園市",
+  "name": "測速暨闖紅燈照相設備地點",
+  "url": "https://opendata.tycg.gov.tw/api/dataset/ecd45ee5-4489-436b-bd08-7d4e4111c4a4/resource/6aa72aaf-d703-4a9e-acd7-24c17e934dc3/download",
+  "skip_t": true
+ },
+ {
+  "id": "178358",
+  "mode": "fixed",
+  "city": "雲林縣",
+  "name": "固定式測速暨闖紅燈照相設備",
+  "url": "https://ws.yunlin.gov.tw/001/Upload/539/opendata/0/2492/0f3f7782-6a19-490b-817b-2b075cce6bc7.csv",
+  "skip_t": true
+ },
+ {
+  "id": "172174",
+  "mode": "fixed",
+  "city": "苗栗縣",
+  "name": "固定式闖紅燈及測速照相設備",
+  "url": "https://webws.miaoli.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvb3BlbmRhdGEvMTcxNC8yZDhiMzg3Ny1hNjE5LTQwMWYtYjRjYi1lMzExMmQ4ODZmNWYuY3N2&n=6IuX5qCX57ij5Zu65a6a5byP6ZeW57SF54eI44CB5ris6YCf54Wn55u46Kit5YKZ5Y%2bW57eg5Zyw6bueLmNzdg%3d%3d&icon=.csv",
+  "skip_t": true
+ },
+ {
+  "id": "169077",
+  "mode": "tech",
+  "city": "高雄市",
+  "name": "租賃式闖紅燈科技執法",
+  "url": "https://data.kcg.gov.tw/File/directDownload/d8434b24-adf0-4644-bb04-2cd46a1a03e5",
+  "skip_t": true
+ },
+ {
+  "id": "178143",
+  "mode": "fixed",
+  "city": "嘉義縣",
+  "name": "固定式測速暨闖紅燈照相設置地點",
+  "url": "https://ws-tm.cyhg.gov.tw/001/Upload/1330/relfile/13620/248277/fbeb26a9-8a31-4162-96f5-22ab1b99c32a.csv",
+  "skip_t": true
+ },
+ {
+  "id": "67491",
+  "mode": "fixed",
+  "city": "新竹市",
+  "name": "違規自動照相固定桿設置地點",
+  "url": "https://odws.hccg.gov.tw/001/Upload/25/opendataback/9059/156/41121ffc-4357-488a-b14e-9e51f0d7aa74.csv",
+  "skip_t": true
+ },
+ {
+  "id": "146681",
+  "mode": "fixed",
+  "city": "屏東縣",
+  "name": "固定測速照相系統設置地點",
+  "url": "https://www-ws.pthg.gov.tw/Upload/2015pthg/0/relfile/0/0/2ad10795-015f-4e80-a694-143c26163af5.csv",
+  "skip_t": true
+ },
+ {
+  "id": "38357",
+  "mode": "fixed",
+  "city": "南投縣",
+  "name": "固定式自動測速暨闖紅燈照相桿",
+  "url": "https://data.nantou.gov.tw/dataset/c4ce0306-f6e4-4c37-b52e-3ca8ff679d22/resource/5fb393be-b3bf-4290-a036-b3c22ce290aa/download/1150724.csv",
+  "skip_t": true
  }
 ]

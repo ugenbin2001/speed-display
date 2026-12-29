@@ -56,6 +56,11 @@ def point(r):
     la, lo = sorted(n)  # 有些縣市經緯度填反了
     return (round(la, 6), round(lo, 6)) if 21 < la < 27 and 118 < lo < 123 else None
 
+def core(a):
+    """去掉行政區與括號說明，只留道路與里程"""
+    a = re.sub(r'[(（].*?[)）]|\s', '', a).replace('台', '臺')
+    return re.sub('^.{1,3}[縣市](?!道)|^.{1,3}[鄉鎮市區](?!道)', '', re.sub('^.{2}[縣市](?!道)', '', a))
+
 def metres(a, b, c, d):
     return math.hypot((c - a) * 111195, (d - b) * 111195 * math.cos(math.radians((a + c) / 2)))
 
@@ -85,10 +90,10 @@ if __name__ == '__main__':
             q = point(r)
             if not q:
                 bad += any(r.values()); continue
-            a = col(r, '^設置地點', '^address$', '設置地址|設置位置|取締地點|測照地點|地點').replace('\n', ' ')
+            a = col(r, '^設置地點', '^address$', '^location$', '設置地址|設置位置|取締地點|測照地點|地點').replace('\n', ' ')
             road = col(r, '^設置路段$')
             if road: a = (road + a).strip()
-            d, item = col(r, '方向|行向|^direct$'), col(r, '取締項目|取締$|^功能$|^ban$|設備型式|測照型式')
+            d, item = col(r, '方向|行向|^direct$'), col(r, '取締項目|取締$|^item$|^功能$|^ban$|設備型式|測照型式')
             m = re.search(r'\d+', col(r, '速限|限速|^limit$')); v = col(r, '速限|限速|^limit$')
             if x := re.search(r'小車 ?(\d+)|(\d+) ?\(其他車種\)', v): v = x[1] or x[2]  # 大小車速限不同時用小車的
             m = m and re.search(r'\d+', v); lim = (max if re.fullmatch(r'\d+ ?/ ?\d+', v) else min)(map(int, re.findall(r'\d+', v))) if m else 0  # 60/40 是快車道/慢車道
@@ -110,11 +115,15 @@ if __name__ == '__main__':
                 its = [x for x in re.split('[、,，;；及]', kind) if x]
                 t = 't' if all(re.search('停車|臨停|大型車|大貨車|上、?下客|上$|下客|攬客|限制車種|禁行車種|禁行車|機車行駛行|行人?道', x) for x in its) else 'p'
             else: kind, t = ('區間測速' if re.search('區間', txt) else '測速與科技執法' if mode == 'tech' else '測速與闖紅燈' if '闖紅燈' in d + a + item else '固定測速'), 'f'
+            if src['id'] == '25935' and '區間' in col(r, '^型式$'): continue  # 桃園區間另外處理
+            if src.get('skip_t') and (t == 't' or re.fullmatch('車輛行駛(.時段性.)?禁行路段', kind)): continue  # 違停、大貨車、人行道不收
             if t == 'f' and not lim: bad += 1; continue
             if src['id'] != '7320':
                 # 全國資料每日更新，已有的測速點就不重複加入
-                same = [x for x in out if x[8] == t and metres(*q, x[0], x[1]) < (150 if t == 'f' else 25)
+                same = [x for x in out if x[8] == t and metres(*q, x[0], x[1]) < (150 if t == 'f' else 70 if src.get('skip_t') else 25)
                         and (h is None or x[3] is None or abs((h - x[3] + 540) % 360 - 180) <= 75)]
+                if not same and t == 'f' and src.get('skip_t'):  # 同一支桿子、兩份官方資料座標不同
+                    same = [x for x in out if x[8] == 'f' and core(x[6]) == core(a) and metres(*q, x[0], x[1]) < 2500]
                 if same:
                     merged += 1
                     if mode == 'tech' and t == 'f' and same[0][4] != '區間測速': same[0][4] = '測速與科技執法'
