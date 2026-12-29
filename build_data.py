@@ -78,6 +78,7 @@ def sections(rows, city):
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__)); os.chdir(here)
     out, sec, missing = [], [], []
+    org, more, keep = {}, {}, []  # 每筆的來源、合併進來的取締項目（以物件辨識，keep 避免編號被重複使用）
     for src in json.load(open('sources.json', encoding='utf-8')):
         p = f"raw/{src['id']}.csv"
         if not os.path.exists(p): missing.append(src); continue
@@ -126,9 +127,12 @@ if __name__ == '__main__':
                     same = [x for x in out if x[8] == 'f' and core(x[6]) == core(a) and metres(*q, x[0], x[1]) < 2500]
                 if same:
                     merged += 1
+                    if item and mode != 'mobile': more.setdefault(id(same[0]), []).append(item)
                     if mode == 'tech' and t == 'f' and same[0][4] != '區間測速': same[0][4] = '測速與科技執法'
                     continue
             out.append([*q, lim, h, kind, city, a, d, t]); new += 1
+            org[id(out[-1])] = (src['id'], src.get('updated')); keep.append(out[-1])
+            if t == 'f' and item: more[id(out[-1])] = [item]
         print(src['city'], src['name'][:24], f'新增 {new}，重複 {merged}，無法使用 {bad}')
         if src['id'] == '7320' and new < 1000: sys.exit('全國資料筆數異常，停止更新')
     # 來源給了兩端座標、且各為一個行車方向起點的路段
@@ -195,9 +199,17 @@ if __name__ == '__main__':
     if os.path.exists('freeway.json'):
         fix = [x for x in out if x[8] == 'f' and x[6].startswith(('國道', '台2己'))]
         out += [g for g in json.load(open('freeway.json', encoding='utf-8')) if not any(metres(x[0], x[1], g[0], g[1]) < 200 and (x[3] is None or abs((x[3] - g[3] + 540) % 360 - 180) < 75) for x in fix)]
+    # 新竹市移動式清單、臺中市以事故資料定位的地點（見 tools/more_mobile.py）；同一處已有的不重複
+    if os.path.exists('mobile_extra.json'):
+        n = 0
+        for g, u, d in json.load(open('mobile_extra.json', encoding='utf-8')):
+            if any(x[8] in 'fm' and metres(x[0], x[1], g[0], g[1]) < 80 and (x[3] is None or g[3] is None or abs((x[3] - g[3] + 540) % 360 - 180) < 75) for x in out): continue
+            out.append(g); org[id(g)] = (u, d); keep.append(g); n += 1
+        print('補充移動式', n)
     out = [x for x in out if x[8] != 't']  # 只抓違停、大貨車、人行道的不提醒
     for n, v in (('cameras.json', out), ('sections.json', sec)):
         open(n, 'w', encoding='utf-8').write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in v) + '\n]\n')
+    from points import write; write(out, org, more)
     c = {k: sum(x[8] == k for x in out) for k in 'fptm'}
     print('測速', c['f'], '闖紅燈與科技執法', c['p'], '違停', c['t'], '移動式', c['m'], '可計算區間', len(sec))
     print('缺少檔案:', '、'.join(f"{x['city']}{x['id']}" for x in missing))
