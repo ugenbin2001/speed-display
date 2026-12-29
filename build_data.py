@@ -94,6 +94,7 @@ if __name__ == '__main__':
             m = m and re.search(r'\d+', v); lim = (max if re.fullmatch(r'\d+ ?/ ?\d+', v) else min)(map(int, re.findall(r'\d+', v))) if m else 0  # 60/40 是快車道/慢車道
             city = col(r, '^cityname$', '^縣市$') if src['id'] == '7320' else src['city']
             if item == a: item = col(r, '種類')
+            if x := re.fullmatch(r'科技執法偵測\((.+)\)', item): item = re.sub('違停', '違規停車', re.sub('、?或?其他未依', '、未依', x[1])).strip('、')
             h = heading(d or (re.search('[東西南北]向$', a) or [''])[0])
             if conflict(h, a): h = None
             txt = d + a + item + src['name']
@@ -174,6 +175,11 @@ if __name__ == '__main__':
         fit = {(x[2], round(x[0], 4), round(x[1], 4), x[3]): x[4:] for x in json.load(open('headings.json', encoding='utf-8'))}
         for x in out:
             if v := fit.get((x[6], round(x[0], 4), round(x[1], 4), x[3])): x[3] = v[0]; x[9:] = [v[1]] if v[1] else []
+    # 臺東縣台9戊線的區間沒有公布速限，只提醒、不計算平均（來源 179389）
+    for a, b, h in ((22.27795, 120.864564, '往南'), (22.25491, 120.841083, '往北')):
+        out.append([a, b, 0, None, '區間測速', '臺東縣', f'臺9戊線3.94K至9.92K(森永至壽卡，{h})', '', 'p'])
+    # 省道「前有測速取締」警告牌，前方沒有固定桿的地點（見 tools/warning_signs.py）
+    if os.path.exists('signs.json'): out += json.load(open('signs.json', encoding='utf-8'))
     for n, v in (('cameras.json', out), ('sections.json', sec)):
         open(n, 'w', encoding='utf-8').write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in v) + '\n]\n')
     c = {k: sum(x[8] == k for x in out) for k in 'fptm'}

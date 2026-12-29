@@ -264,5 +264,19 @@
   "city": "苗栗縣",
   "name": "苗栗縣科技執法設備取締地點",
   "url": "https://data.gov.tw/dataset/172178"
+ },
+ {
+  "id": "179389fix",
+  "mode": "fixed",
+  "city": "臺東縣",
+  "name": "臺東縣固定式取締違規照相桿",
+  "url": "https://data.gov.tw/dataset/179389"
+ },
+ {
+  "id": "179389tech",
+  "mode": "tech",
+  "city": "臺東縣",
+  "name": "臺東縣科技執法偵測設置地點",
+  "url": "https://data.gov.tw/dataset/179389"
  }
 ]

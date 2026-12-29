@@ -133,7 +133,7 @@ function pick(){
   if(head===null)return null
   const [la,lo]=pos,see=c=>({c,d:dist(la,lo,c[0],c[1]),a:diff(head,bearing(la,lo,c[0],c[1]))})
   // 同一條路的兩個方向都提醒（有些會換邊拍或雙向拍），橫向道路不提醒
-  const facing=c=>c[3]===null||diff(head,c[3])<=75||opposite(c)
+  const facing=c=>c[3]===null||diff(head,c[3])<=75||c[9]!=='s'&&opposite(c) // s 是警告牌推算的，只看牌子朝的方向
   const reach=c=>c[8]==='t'?250:range(kmh)
   // 區間內不再提醒區間測速桿；剛離開時也不提醒終點那支
   // 快速道路區間內，速限較低的測速點多半在旁邊或高架下方的道路，不蓋掉區間資訊
