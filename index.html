@@ -81,6 +81,9 @@
 <style>
 /* 開始頁。行車畫面的樣式在上面，由元件提供 */
 [hidden]{display:none!important}
+/* iPhone 從主畫面開啟時，系統給的高度會少一段狀態列，底部露出黑條；--full 由下方程式填入實際螢幕高度 */
+html{height:var(--full,100%);overscroll-behavior:none}body{height:100%;overflow:hidden}
+#app,#start{height:var(--full,auto)}
 /* 平常行駛沒有速限資料：下排（膠囊與兩側光線）整排不顯示 */
 .wg-stage[data-kind=cruise] .wg-dock,.wg-stage[data-kind=cruise] .beam{opacity:0;pointer-events:none}
 #start{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;box-sizing:border-box;color:#F3F5F7;background:linear-gradient(165deg,#1B2026,#0C0E11 55%,#08090B);font:400 17px/1.5 'Inter Tight',system-ui,"PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif;
@@ -197,6 +200,11 @@ window.WeiguangUI = {
 </script>
 <script>{
 const $=i=>document.getElementById(i),R=Math.PI/180
+const full=()=>{const w=innerWidth,h=innerHeight,H=w<h?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)
+  const app=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,s=document.documentElement.style
+  // 只補狀態列大小的差距
+  if(app&&H>h&&H-h<=100)s.setProperty('--full',H+'px');else s.removeProperty('--full')}
+full();addEventListener('resize',full);addEventListener('orientationchange',()=>setTimeout(full,300))
 const ui=WeiguangUI.mount($('app'),{onMark:()=>mark()})
 let zone=new Map(),zones=[],deck=new Map(),up=false,road={},base=[],secs=[],sec=null,done=null,mine=[],undo=0,road1='',cams=[],pos=null,head=null,kmh=null,lock=null,minD=0,good=0,lastT=0,asked=0,rewatched=0,miss=0,watch=null,timer=null,wake=null,running=false,demo=false
 const dist=(a,b,c,d)=>Math.hypot((c-a)*111195,(d-b)*111195*Math.cos((a+c)/2*R))
