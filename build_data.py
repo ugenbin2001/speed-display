@@ -178,6 +178,8 @@ if __name__ == '__main__':
     # 臺東縣台9戊線的區間沒有公布速限，只提醒、不計算平均（來源 179389）
     for a, b, h in ((22.27795, 120.864564, '往南'), (22.25491, 120.841083, '往北')):
         out.append([a, b, 0, None, '區間測速', '臺東縣', f'臺9戊線3.94K至9.92K(森永至壽卡，{h})', '', 'p'])
+    # 國道匝道儀控的闖紅燈照相（來源 100856）；r 代表只在匝道的車速下提醒，主線車流不提醒
+    if os.path.exists('ramps.json'): out += json.load(open('ramps.json', encoding='utf-8'))
     # 省道「前有測速取締」警告牌，前方沒有固定桿的地點（見 tools/warning_signs.py）
     if os.path.exists('signs.json'): out += json.load(open('signs.json', encoding='utf-8'))
     for n, v in (('cameras.json', out), ('sections.json', sec)):
