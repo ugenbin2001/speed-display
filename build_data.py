@@ -84,18 +84,19 @@ if __name__ == '__main__':
             d, item = col(r, '方向|行向|^direct$'), col(r, '取締項目|^功能$|^ban$|設備型式|測照型式')
             m = re.search(r'\d+', col(r, '速限|限速|^limit$')); lim = min(map(int, re.findall(r'\d+', col(r, '速限|限速|^limit$')))) if m else 0
             city = col(r, '^cityname$', '^縣市$') if src['id'] == '7320' else src['city']
-            h = heading(d)
+            if item == a: item = col(r, '種類')
+            h = heading(d or (re.search('[東西南北]向$', a) or [''])[0])
             if conflict(h, a): h = None
             txt = d + a + item + src['name']
             # 只拍闖紅燈的桿子不是測速
             speed = (mode == 'fixed' and not (item and not re.search('測速|超速|速率|雷達', item))) or '超速' in item and lim
             if mode == 'mobile': kind, t = '可能有移動式測速', 'm'
             elif not speed:
-                if '區間測速' in item: continue  # 全國資料已有同一處
+                if '區間' in item or '區間平均' in col(r, '種類'): continue  # 全國資料已有同一處
                 kind = re.sub(r'\s+', '', item) or '科技執法'
                 # 只抓違停的是 t；其他（闖紅燈、路口科技執法）可能是測速桿，列為 p，比照測速照相提醒
                 its = [x for x in re.split('[、,，;；及]', kind) if x]
-                t = 't' if all('停車' in x or '臨停' in x for x in its) else 'p'
+                t = 't' if all(re.search('停車|臨停|大型車|大貨車|上、?下客|上$|下客|攬客', x) for x in its) else 'p'
             else: kind, t = ('區間測速' if re.search('區間', txt) else '測速與科技執法' if mode == 'tech' else '測速與闖紅燈' if '闖紅燈' in d + a + item else '固定測速'), 'f'
             if t == 'f' and not lim: bad += 1; continue
             if src['id'] != '7320':
@@ -114,6 +115,11 @@ if __name__ == '__main__':
         x, y = (next((c for c in out if c[6].startswith(k) and c[4] == '區間測速'), None) for k in (a, b))
         if x and y and m * .3 < metres(x[0], x[1], y[0], y[1]) <= m * 1.03:
             for s, e in ((x, y), (y, x)): sec.append([s[0], s[1], e[0], e[1], s[2], 4700 if '0.4K' in s[6] else m, s[5], s[6]])
+    # 臺中市的起終點座標分散在兩份檔案，直接列出（來源 170673、172725、7320）
+    for x in ((24.218794, 120.52299, 24.270888, 120.545327, 90, 6169, '台61線157.8K至151.6K(南向北)'),
+              (24.301273, 120.554559, 24.230561, 120.528014, 90, 8312, '台61線148.1K至156.4K(北向南)'),
+              (24.18763, 120.57346, 24.202772, 120.568183, 50, 1767, '向上路六段(中興路口至自立路口)')):
+        sec.append([*x[:6], '臺中市', x[6]])
     # 區間起點若不在全國資料裡就補上提醒
     for s in sec:
         if not any(x[4] == '區間測速' and metres(s[0], s[1], x[0], x[1]) < 150 for x in out):
@@ -124,10 +130,14 @@ if __name__ == '__main__':
     if os.path.exists('fixes.json'):
         done = 0
         for f in json.load(open('fixes.json', encoding='utf-8')):
+            if f.get('drop'): continue
             for x in [x for x in out if x[6] == f['address'] and metres(x[0], x[1], *f['old']) < 5]:
                 done += 1
                 if f['move']: x[:2] = f['new']
-                else: out.append([*f['new'], *x[2:]])
+                elif not any(y[8] == x[8] and y[2] == x[2] and metres(y[0], y[1], *f['new']) < 150 for y in out): out.append([*f['new'], *x[2:]])
+        # 兩份官方資料位置不同，且其中一個離地址寫的道路很遠：刪掉錯的
+        gone = [f for f in json.load(open('fixes.json', encoding='utf-8')) if f.get('drop')]
+        out = [x for x in out if not any(x[6] == f['address'] and metres(x[0], x[1], *f['old']) < 5 for f in gone)]
         print('修正座標', done)
     # 用實際道路走向取代「南向北」之類的概略方向，並標出高架(u)與高架旁的平面(d)（見 tools/road_match.py）
     if os.path.exists('headings.json'):
