@@ -195,6 +195,7 @@ if __name__ == '__main__':
     if os.path.exists('freeway.json'):
         fix = [x for x in out if x[8] == 'f' and x[6].startswith(('國道', '台2己'))]
         out += [g for g in json.load(open('freeway.json', encoding='utf-8')) if not any(metres(x[0], x[1], g[0], g[1]) < 200 and (x[3] is None or abs((x[3] - g[3] + 540) % 360 - 180) < 75) for x in fix)]
+    out = [x for x in out if x[8] != 't']  # 只抓違停、大貨車、人行道的不提醒
     for n, v in (('cameras.json', out), ('sections.json', sec)):
         open(n, 'w', encoding='utf-8').write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in v) + '\n]\n')
     c = {k: sum(x[8] == k for x in out) for k in 'fptm'}
