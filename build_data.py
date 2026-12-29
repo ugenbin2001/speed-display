@@ -49,6 +49,7 @@ def col(r, *pats):
 
 def point(r):
     a, b = col(r, '^(?!經).*緯度', 'latitude', '^座標緯'), col(r, '經度(?!.*緯)', 'longitude', '^座標經')
+    if re.fullmatch(r'2[1-6]\d{6}', a): a = a[:2] + '.' + a[2:]  # 漏打小數點
     n = [float(x) for x in re.findall(r'\d+\.\d+', a + ' ' + b if a != b else a)][:2]
     if len(n) < 2: n = [float(x) for x in re.findall(r'\d+\.\d+', col(r, '經緯|座標'))][:2]
     if len(n) < 2: return None
@@ -87,24 +88,26 @@ if __name__ == '__main__':
             a = col(r, '^設置地點', '^address$', '設置地址|設置位置|取締地點|測照地點|地點').replace('\n', ' ')
             road = col(r, '^設置路段$')
             if road: a = (road + a).strip()
-            d, item = col(r, '方向|行向|^direct$'), col(r, '取締項目|^功能$|^ban$|設備型式|測照型式')
-            m = re.search(r'\d+', col(r, '速限|限速|^limit$')); v = col(r, '速限|限速|^limit$'); lim = (max if re.fullmatch(r'\d+ ?/ ?\d+', v) else min)(map(int, re.findall(r'\d+', v))) if m else 0  # 60/40 是快車道/慢車道
+            d, item = col(r, '方向|行向|^direct$'), col(r, '取締項目|取締$|^功能$|^ban$|設備型式|測照型式')
+            m = re.search(r'\d+', col(r, '速限|限速|^limit$')); v = col(r, '速限|限速|^limit$')
+            if x := re.search(r'小車 ?(\d+)|(\d+) ?\(其他車種\)', v): v = x[1] or x[2]  # 大小車速限不同時用小車的
+            m = m and re.search(r'\d+', v); lim = (max if re.fullmatch(r'\d+ ?/ ?\d+', v) else min)(map(int, re.findall(r'\d+', v))) if m else 0  # 60/40 是快車道/慢車道
             city = col(r, '^cityname$', '^縣市$') if src['id'] == '7320' else src['city']
             if item == a: item = col(r, '種類')
             h = heading(d or (re.search('[東西南北]向$', a) or [''])[0])
             if conflict(h, a): h = None
             txt = d + a + item + src['name']
             # 只拍闖紅燈的桿子不是測速
-            speed = (mode == 'fixed' and not (item and not re.search('測速|超速|速率|雷達', item))) or '超速' in item and lim
+            speed = (mode == 'fixed' and not (item and not re.search('測速|超速|速率|雷達', item))) or re.search('超速|測速', item) and '區間' not in item and lim
             if mode == 'mobile': kind, t = '可能有移動式測速', 'm'
             elif not speed:
-                if '區間' in item or '區間平均' in col(r, '種類'): continue  # 全國資料已有同一處
+                if '區間' in item + d or '區間平均' in col(r, '種類'): continue  # 全國資料已有同一處
                 kind = re.sub(r'\s+', '', item) or '科技執法'
                 if '各項違規' in kind: kind = '闖紅燈、違規左轉' if '左轉' in kind and '二段' not in kind else '闖紅燈、違規右轉' if '右轉' in kind else '路口違規'
                 if kind == '違左': kind = '違規左轉'
                 # 只抓違停的是 t；其他（闖紅燈、路口科技執法）可能是測速桿，列為 p，比照測速照相提醒
                 its = [x for x in re.split('[、,，;；及]', kind) if x]
-                t = 't' if all(re.search('停車|臨停|大型車|大貨車|上、?下客|上$|下客|攬客|限制車種', x) for x in its) else 'p'
+                t = 't' if all(re.search('停車|臨停|大型車|大貨車|上、?下客|上$|下客|攬客|限制車種|禁行車種|禁行車|機車行駛行|行人?道', x) for x in its) else 'p'
             else: kind, t = ('區間測速' if re.search('區間', txt) else '測速與科技執法' if mode == 'tech' else '測速與闖紅燈' if '闖紅燈' in d + a + item else '固定測速'), 'f'
             if t == 'f' and not lim: bad += 1; continue
             if src['id'] != '7320':
@@ -138,6 +141,8 @@ if __name__ == '__main__':
     for x in ((22.939736, 120.422823, 22.930968, 120.420968, 50, 1133, '市道182線27.2K至28.4K(往高雄)'),
               (22.930968, 120.420968, 22.939898, 120.422921, 50, 1147, '市道182線28.3K至27.2K(往關廟)')):
         sec.append([*x[:6], '臺南市', x[6]])
+    # 官方只給一端座標的區間：另一端沿道路依公告里程推算（最後一欄是起點的行車方向）
+    if os.path.exists('sections_extra.json'): sec += json.load(open('sections_extra.json', encoding='utf-8'))
     # 區間起點若不在全國資料裡就補上提醒
     for s in sec:
         if not any(x[4] == '區間測速' and metres(s[0], s[1], x[0], x[1]) < 150 for x in out):

@@ -136,8 +136,8 @@ function pick(){
   const facing=c=>c[3]===null||diff(head,c[3])<=75||opposite(c)
   const reach=c=>c[8]==='t'?250:range(kmh)
   // 區間內不再提醒區間測速桿；剛離開時也不提醒終點那支
-  // 區間內速限較低的測速點多半在旁邊或高架下方的道路，不蓋掉區間資訊
-  const skip=c=>up&&c[9]==='d'&&c[2]<70||(c[4]==='區間測速'?!!sec||!!done&&dist(done[0],done[1],c[0],c[1])<400:!!sec&&'fp'.includes(c[8])&&c[2]<sec.s[4])
+  // 快速道路區間內，速限較低的測速點多半在旁邊或高架下方的道路，不蓋掉區間資訊
+  const skip=c=>up&&c[9]==='d'&&c[2]<70||(c[4]==='區間測速'?!!sec||!!done&&dist(done[0],done[1],c[0],c[1])<400:!!sec&&sec.s[4]>=70&&'fp'.includes(c[8])&&c[2]<sec.s[4])
   if(lock){const s=see(lock);minD=Math.min(minD,s.d)
     if(!(s.d<minD+40&&s.d<reach(lock)*1.3&&facing(lock)&&!skip(lock)&&(s.a<75||s.d<40)))lock=null}
   let best=null
@@ -197,7 +197,7 @@ function track(la,lo,t,step){
     return}
   if(done&&dist(la,lo,done[0],done[1])>400)done=null
   if(head===null)return
-  for(const s of secs)if(Math.abs(s[0]-la)<.001&&dist(la,lo,s[0],s[1])<60&&diff(head,bearing(s[0],s[1],s[2],s[3]))<80){
+  for(const s of secs)if(Math.abs(s[0]-la)<.001&&dist(la,lo,s[0],s[1])<60&&diff(head,s[8]??bearing(s[0],s[1],s[2],s[3]))<80){
     sec={s,m:0,t:0,t0:t,e:1e9};lock=null;return}}
 
 function fix(la,lo,sp,hd,acc,t,alt,aa){

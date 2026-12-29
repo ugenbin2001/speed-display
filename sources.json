@@ -250,5 +250,19 @@
   "city": "基隆市",
   "name": "基隆市科技執法取締地點",
   "url": "https://www.klg.gov.tw/cht/upload/TechArea.csv"
+ },
+ {
+  "id": "178159fix",
+  "mode": "fixed",
+  "city": "基隆市",
+  "name": "基隆市固定式測速照相地點",
+  "url": "https://data.gov.tw/dataset/178159"
+ },
+ {
+  "id": "172178",
+  "mode": "tech",
+  "city": "苗栗縣",
+  "name": "苗栗縣科技執法設備取締地點",
+  "url": "https://data.gov.tw/dataset/172178"
  }
 ]
