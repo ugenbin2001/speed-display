@@ -13,3 +13,5 @@
 部分官方座標與地址不符（例如把度分秒直接寫成小數），`fixes.json` 列出已改正的位置。
 
 數字字型 Orbitron 採用 SIL Open Font License 1.1。
+
+臺南市（資料集 139129、53645）與花蓮縣（177297）的科技執法只公布路口名稱，座標由 `tools/geocode_places.py` 依 `tools/places.txt` 換算，結果在 `geocoded.json`。

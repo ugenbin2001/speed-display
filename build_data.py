@@ -120,12 +120,24 @@ if __name__ == '__main__':
               (24.301273, 120.554559, 24.230561, 120.528014, 90, 8312, '台61線148.1K至156.4K(北向南)'),
               (24.18763, 120.57346, 24.202772, 120.568183, 50, 1767, '向上路六段(中興路口至自立路口)')):
         sec.append([*x[:6], '臺中市', x[6]])
+    # 臺南市龍崎：全國資料的座標離實際里程約 6 公里，改用同路段照相機（27.68K、28.23K、28.5K）的里程換算
+    out = [x for x in out if not (x[4] == '區間測速' and x[6].startswith('市道182線27.2248') and metres(x[0], x[1], 22.950447, 120.38326) < 5)]
+    for x in ((22.939736, 120.422823, 22.930968, 120.420968, 50, 1133, '市道182線27.2K至28.4K(往高雄)'),
+              (22.930968, 120.420968, 22.939898, 120.422921, 50, 1147, '市道182線28.3K至27.2K(往關廟)')):
+        sec.append([*x[:6], '臺南市', x[6]])
     # 區間起點若不在全國資料裡就補上提醒
     for s in sec:
         if not any(x[4] == '區間測速' and metres(s[0], s[1], x[0], x[1]) < 150 for x in out):
             out.append([s[0], s[1], s[4], None, '區間測速', s[6], s[7], '', 'f'])
     # 沒有座標、改用地址定位的地點（見 tools/geocode_taichung.py）
     if os.path.exists('extra.json'): out += json.load(open('extra.json', encoding='utf-8'))
+    # 官方只寫路口、沒有座標的科技執法（見 tools/geocode_places.py）；同一處已有不分方向的測速點就不重複
+    if os.path.exists('geocoded.json'):
+        n = 0
+        for g in json.load(open('geocoded.json', encoding='utf-8')):
+            if any(x[8] in ('fp' if g[8] != 't' else 'fpt') and x[4] != '區間測速' and (x[3] is None or x[3] == g[3]) and metres(x[0], x[1], g[0], g[1]) < (100 if x[8] == 'f' else 40) for x in out): continue
+            out.append(g); n += 1
+        print('以路口定位', n)
     # 官方座標與地址不符的測速點（見 tools/check_positions.py）；官方改正座標後就不再套用
     if os.path.exists('fixes.json'):
         done = 0
