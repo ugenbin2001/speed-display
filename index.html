@@ -121,7 +121,7 @@ button:focus-visible{outline:3px solid #6ea0ff;outline-offset:3px}
 <button class="go" id="go" disabled>開始</button><button id="demo" class="line" disabled>看模擬行駛</button><p id="mineHead" hidden>自己記錄的移動式地點</p><ul id="mine"></ul></div>
 <script>{
 const $=i=>document.getElementById(i),R=Math.PI/180
-let deck=new Map(),up=false,road={},base=[],secs=[],sec=null,done=null,mine=[],undo=0,note='',noteT=0,cams=[],pos=null,head=null,kmh=null,lock=null,minD=0,good=0,lastT=0,asked=0,rewatched=0,miss=0,watch=null,timer=null,wake=null,running=false,demo=false
+let zone=new Map(),zones=[],deck=new Map(),up=false,road={},base=[],secs=[],sec=null,done=null,mine=[],undo=0,note='',noteT=0,cams=[],pos=null,head=null,kmh=null,lock=null,minD=0,good=0,lastT=0,asked=0,rewatched=0,miss=0,watch=null,timer=null,wake=null,running=false,demo=false
 const dist=(a,b,c,d)=>Math.hypot((c-a)*111195,(d-b)*111195*Math.cos((a+c)/2*R))
 const bearing=(a,b,c,d)=>(Math.atan2((d-b)*Math.cos((a+c)/2*R),c-a)/R+360)%360
 const diff=(a,b)=>Math.abs((a-b+540)%360-180)
@@ -150,6 +150,17 @@ function pick(){
   if(lock){const l=see(lock);if(!best||rank(best.c)>rank(lock)||rank(best.c)===rank(lock)&&best.d>l.d-30)return l}
   if(best){lock=best.c;minD=best.d}
   return best}
+
+// 官方只公布路名的移動式測速：前方沒有測速點時，用文字提示正開在那條路上
+function patrol(){
+  if(!pos||head===null)return ''
+  let m=30,n=''
+  for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const p of zone.get(cell(pos[0]+i*.002,pos[1]+j*.002))||[]){
+    const d=dist(pos[0],pos[1],p[0],p[1])
+    // 取樣點間隔 70 公尺，看的是到道路的橫向距離
+    if(d>60||Math.abs((head-p[2]+270)%180-90)>25)continue
+    const w=d*Math.abs(Math.sin((bearing(pos[0],pos[1],p[0],p[1])-p[2])*R));if(w<m){m=w;n=zones[p[3]]}}
+  return n}
 
 // 高架與平面：GPS 位置重疊，用高度變化、車速和是否離開平面道路判斷。只有很確定在高架上才設 up，不確定就照常提醒
 const cell=(a,o)=>Math.round(a*500)+','+Math.round(o*500)
@@ -234,7 +245,8 @@ function draw(s,warn){
     l1=k==='t'||k==='p'?(s.c[4].startsWith('闖紅燈')&&!s.c[4].includes('、')?'':'科技執法：')+s.c[4].split('、').slice(0,2).join('、')+(s.c[4].split('、').length>2?'等':''):s.c[4]
     if(opposite(s.c))l1='對向 '+l1
     l2=s.c[6].startsWith(s.c[5])?s.c[6]:s.c[5]+s.c[6]
-  }else l1=warn?'':head===null?'車輛移動後開始偵測':'前方沒有已登錄的測速點'
+  }else{const n=warn?'':patrol()
+    l1=warn?'':n?'這條路常有移動式測速':head===null?'車輛移動後開始偵測':'前方沒有已登錄的測速點';l2=n}
   $('fill').style.transform=`scaleY(${f})`
   $('line1').textContent=Date.now()<noteT?note:l1;$('line2').textContent=l2}
 
@@ -304,11 +316,12 @@ setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('zh-TW',{h
   if(running&&!demo)check()},1000)
 
 const get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()})
-Promise.all([get('cameras.json'),get('sections.json'),get('decks.json').catch(()=>[])]).then(([a,b,d])=>{base=a;secs=b
+Promise.all([get('cameras.json'),get('sections.json'),get('decks.json').catch(()=>[]),get('roads.json').catch(()=>null)]).then(([a,b,d,r])=>{base=a;secs=b
+  if(r){zones=r.names.map(n=>r.city+n);for(const p of r.points){const k=cell(p[0],p[1]);zone.has(k)?zone.get(k).push(p):zone.set(k,[p])}}
   for(const p of d){const k=cell(p[0],p[1]);deck.has(k)?deck.get(k).push(p):deck.set(k,[p])}
   load();save()
   const n=k=>a.filter(c=>c[8]===k).length,m=n('m')
-  $('msg').textContent=`已載入 ${n('f')} 個測速點、${n('p')+n('t')} 個闖紅燈與科技執法點${m?`、${m} 個移動式地點`:''}`;$('go').disabled=$('demo').disabled=false
+  $('msg').textContent=`已載入 ${n('f')} 個測速點、${n('p')+n('t')} 個闖紅燈與科技執法點${m?`、${m} 個移動式地點`:''}${zones.length?`、${zones.length} 條移動式路段`:''}`;$('go').disabled=$('demo').disabled=false
   if(self!==top)runDemo()
   if(window.TEST)TEST.up=()=>up
 }).catch(()=>{$('msg').textContent='測速點載入失敗，請連上網路後重新開啟。'})

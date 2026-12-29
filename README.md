@@ -15,3 +15,5 @@
 數字字型 Orbitron 採用 SIL Open Font License 1.1。
 
 臺南市（資料集 139129、53645）與花蓮縣（177297）的科技執法只公布路口名稱，座標由 `tools/geocode_places.py` 依 `tools/places.txt` 換算，結果在 `geocoded.json`。
+
+高雄市移動式測速（169075）只公布路段名稱，`tools/mobile_roads.py` 將路段轉成 `roads.json`，畫面只以文字提示，不計算距離。

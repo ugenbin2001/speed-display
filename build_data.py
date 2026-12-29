@@ -7,9 +7,13 @@ D = '[東西南北]{1,2}'
 def heading(t):
     """行車方向（度）；雙向或看不出來時回傳 None，代表兩個方向都警示"""
     t = re.sub(r'\s', '', t)
-    if re.search('雙|多|相向', t): return None
+    if re.search('雙|多|相向|東西|南北', t): return None
     m = re.findall(f'({D})[向往]({D})', t)
-    if m: return DEG.get(m[0][1]) if len(m) == 1 else None
+    if m:
+        if len(m) > 1: return None
+        a, b = DEG.get(m[0][0]), DEG.get(m[0][1])
+        # 「西往北」是由西邊開來再左轉，警示要看開來的方向
+        return (a + 180) % 360 if None not in (a, b) and abs((a - b + 540) % 360 - 180) == 90 else b
     if len(re.findall('[東西南北]+向', t)) > 1: return None
     m = re.match(f'往({D})(?=$|方|向|車|[(（])', t) or re.match(f'({D})向', t)
     if m: return DEG.get(m[1])
@@ -33,7 +37,9 @@ def read(p):
     rows = [[c.replace('\ufeff', '').strip() for c in r] for r in csv.reader(io.StringIO(t))]
     # 標題列不一定在第一列
     k = next((i for i, r in enumerate(rows[:6]) if any(re.search('緯|lat', c, re.I) for c in r)), None)
-    return [dict(zip(rows[k], r)) for r in rows[k + 1:]] if k is not None else []
+    if k is None: return []
+    head = [re.sub(r'(?<=[^\x00-\x7f])\s+(?=[^\x00-\x7f])', '', c) for c in rows[k]]
+    return [dict(zip(head, r)) for r in rows[k + 1:]]
 
 def col(r, *pats):
     for p in pats:
@@ -42,7 +48,7 @@ def col(r, *pats):
     return ''
 
 def point(r):
-    a, b = col(r, '^(?!經).*緯度', 'latitude'), col(r, '經度(?!.*緯)', 'longitude')
+    a, b = col(r, '^(?!經).*緯度', 'latitude', '^座標緯'), col(r, '經度(?!.*緯)', 'longitude', '^座標經')
     n = [float(x) for x in re.findall(r'\d+\.\d+', a + ' ' + b if a != b else a)][:2]
     if len(n) < 2: n = [float(x) for x in re.findall(r'\d+\.\d+', col(r, '經緯|座標'))][:2]
     if len(n) < 2: return None
@@ -82,7 +88,7 @@ if __name__ == '__main__':
             road = col(r, '^設置路段$')
             if road: a = (road + a).strip()
             d, item = col(r, '方向|行向|^direct$'), col(r, '取締項目|^功能$|^ban$|設備型式|測照型式')
-            m = re.search(r'\d+', col(r, '速限|限速|^limit$')); lim = min(map(int, re.findall(r'\d+', col(r, '速限|限速|^limit$')))) if m else 0
+            m = re.search(r'\d+', col(r, '速限|限速|^limit$')); v = col(r, '速限|限速|^limit$'); lim = (max if re.fullmatch(r'\d+ ?/ ?\d+', v) else min)(map(int, re.findall(r'\d+', v))) if m else 0  # 60/40 是快車道/慢車道
             city = col(r, '^cityname$', '^縣市$') if src['id'] == '7320' else src['city']
             if item == a: item = col(r, '種類')
             h = heading(d or (re.search('[東西南北]向$', a) or [''])[0])
@@ -94,9 +100,11 @@ if __name__ == '__main__':
             elif not speed:
                 if '區間' in item or '區間平均' in col(r, '種類'): continue  # 全國資料已有同一處
                 kind = re.sub(r'\s+', '', item) or '科技執法'
+                if '各項違規' in kind: kind = '闖紅燈、違規左轉' if '左轉' in kind and '二段' not in kind else '闖紅燈、違規右轉' if '右轉' in kind else '路口違規'
+                if kind == '違左': kind = '違規左轉'
                 # 只抓違停的是 t；其他（闖紅燈、路口科技執法）可能是測速桿，列為 p，比照測速照相提醒
                 its = [x for x in re.split('[、,，;；及]', kind) if x]
-                t = 't' if all(re.search('停車|臨停|大型車|大貨車|上、?下客|上$|下客|攬客', x) for x in its) else 'p'
+                t = 't' if all(re.search('停車|臨停|大型車|大貨車|上、?下客|上$|下客|攬客|限制車種', x) for x in its) else 'p'
             else: kind, t = ('區間測速' if re.search('區間', txt) else '測速與科技執法' if mode == 'tech' else '測速與闖紅燈' if '闖紅燈' in d + a + item else '固定測速'), 'f'
             if t == 'f' and not lim: bad += 1; continue
             if src['id'] != '7320':
@@ -115,6 +123,11 @@ if __name__ == '__main__':
         x, y = (next((c for c in out if c[6].startswith(k) and c[4] == '區間測速'), None) for k in (a, b))
         if x and y and m * .3 < metres(x[0], x[1], y[0], y[1]) <= m * 1.03:
             for s, e in ((x, y), (y, x)): sec.append([s[0], s[1], e[0], e[1], s[2], 4700 if '0.4K' in s[6] else m, s[5], s[6]])
+    # 高雄市兩個方向各給一個座標（來源 169081）；台3線那組給的是終點
+    for x in ((22.669723, 120.343016, 22.659094, 120.340722, 50, 1308, '松藝路(往圓山路)'), (22.659094, 120.340722, 22.669723, 120.343016, 50, 1299, '松藝路(往八德南路)'),
+              (22.924803, 120.421616, 22.920963, 120.43893, 50, 2885, '市道182線28.9K至31.8K(往內門)'), (22.920963, 120.43893, 22.924803, 120.421616, 50, 2877, '市道182線31.8K至28.9K(往龍崎)'),
+              (23.000528, 120.468194, 22.975608, 120.468689, 60, 2831, '台3線389.5K至392.5K(往南)'), (22.975608, 120.468689, 23.000528, 120.468194, 60, 2859, '台3線392.5K至389.5K(往北)')):
+        sec.append([*x[:6], '高雄市', x[6]])
     # 臺中市的起終點座標分散在兩份檔案，直接列出（來源 170673、172725、7320）
     for x in ((24.218794, 120.52299, 24.270888, 120.545327, 90, 6169, '台61線157.8K至151.6K(南向北)'),
               (24.301273, 120.554559, 24.230561, 120.528014, 90, 8312, '台61線148.1K至156.4K(北向南)'),
