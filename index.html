@@ -206,7 +206,7 @@ const full=()=>{const w=innerWidth,h=innerHeight,H=w<h?Math.max(screen.width,scr
   if(app&&H>h&&H-h<=100)s.setProperty('--full',H+'px');else s.removeProperty('--full')}
 full();addEventListener('resize',full);addEventListener('orientationchange',()=>setTimeout(full,300))
 const ui=WeiguangUI.mount($('app'),{onMark:()=>mark()})
-let zone=new Map(),zones=[],deck=new Map(),up=false,road={},base=[],secs=[],sec=null,done=null,mine=[],undo=0,road1='',cams=[],pos=null,head=null,kmh=null,lock=null,minD=0,good=0,lastT=0,asked=0,rewatched=0,miss=0,watch=null,timer=null,wake=null,running=false,demo=false
+let zone=new Map(),zones=[],deck=new Map(),up=false,down=false,road={},base=[],secs=[],sec=null,done=null,mine=[],undo=0,road1='',cams=[],pos=null,head=null,kmh=null,lock=null,minD=0,good=0,lastT=0,asked=0,rewatched=0,miss=0,watch=null,timer=null,wake=null,running=false,demo=false
 const dist=(a,b,c,d)=>Math.hypot((c-a)*111195,(d-b)*111195*Math.cos((a+c)/2*R))
 const bearing=(a,b,c,d)=>(Math.atan2((d-b)*Math.cos((a+c)/2*R),c-a)/R+360)%360
 const diff=(a,b)=>Math.abs((a-b+540)%360-180)
@@ -222,7 +222,8 @@ function pick(){
   const facing=c=>c[3]===null||diff(head,c[3])<=75||c[9]!=='s'&&opposite(c) // s 是警告牌推算的，只看牌子朝的方向
   // 區間內不再提醒區間測速桿；剛離開時也不提醒終點那支
   // 快速道路區間內，速限較低的測速點多半在旁邊或高架下方的道路，不蓋掉區間資訊
-  const skip=c=>c[9]==='r'&&kmh>60||up&&c[9]==='d'&&c[2]<70||(c[4]==='區間測速'?!!sec||!!done&&dist(done[0],done[1],c[0],c[1])<400:!!sec&&sec.s[4]>=70&&'fp'.includes(c[8])&&c[2]<sec.s[4])
+  // 確定在平面時略過高架的點；地點寫「路口」的快速道路測速桿本來就在平面，照常提醒
+  const skip=c=>c[9]==='r'&&kmh>60||down&&(c[9]==='u'&&!c[6].includes('口')||c[9]==='s'&&c[6].startsWith('國道'))||up&&c[9]==='d'&&c[2]<70||(c[4]==='區間測速'?!!sec||!!done&&dist(done[0],done[1],c[0],c[1])<400:!!sec&&sec.s[4]>=70&&'fp'.includes(c[8])&&c[2]<sec.s[4])
   if(lock){const s=see(lock);minD=Math.min(minD,s.d)
     if(!(s.d<minD+40&&s.d<reach(lock)*1.3&&facing(lock)&&!skip(lock)&&(s.a<75||s.d<40)))lock=null}
   let best=null
@@ -246,16 +247,20 @@ function patrol(){
     const w=d*Math.abs(Math.sin((bearing(pos[0],pos[1],p[0],p[1])-p[2])*R));if(w<m){m=w;n=zones[p[3]]}}
   return n}
 
-// 高架與平面：GPS 位置重疊，用高度變化、車速和是否離開平面道路判斷。只有很確定在高架上才設 up，不確定就照常提醒
+// 高架與平面：GPS 位置重疊，用高度變化、車速和是否離開平面道路判斷。很確定在高架上才設 up（略過平面的點），很確定在平面才設 down（略過高架的點），不確定就兩邊都提醒
 const cell=(a,o)=>Math.round(a*500)+','+Math.round(o*500)
 function level(la,lo,t,step,alt,ok){
   const s=road;let hit=null,m=45;s.t??=t
+  // 路口轉彎：35 公尺內轉超過 60 度且車速 30 以下，匝道的彎不會這麼急
+  if(kmh>3&&step<=40&&head!==null){s.go=(s.go||0)+step;s.dir=(s.dir||[]).filter(q=>s.go-q[0]<35);if(kmh<30&&s.dir.some(q=>diff(q[1],head)>60))s.turn=s.go;s.dir.push([s.go,head])}
   for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const p of deck.get(cell(la+i*.002,lo+j*.002))||[]){
     const d=dist(la,lo,p[0],p[1]),e=head===null?99:Math.abs((head-p[2]+270)%180-90);if(d<m&&e<30){m=d;hit=p}}
   // 定位中斷後的大跳動不列入判斷
-  if(step>150||t-s.t>5000){road={t};up=up&&step<1500;return}
-  if(!hit){s.t=t;s.off=(s.off||0)+step;s.free=0;if(s.off>150){up=false;s.run=s.time=0;s.alt=[];s.climb=null}return}
+  if(step>150||t-s.t>5000){road={t};up=up&&step<1500;down=down&&step<1500;return}
+  if(!hit){s.t=t;s.off=(s.off||0)+step;s.free=0;if(s.off>150){up=down=false;s.run=s.time=0;s.alt=[];s.climb=null}return}
   const dt=(t-s.t)/1000;s.t=t;s.off=0;s.x=(s.x||0)+step
+  // 剛從路口轉進來，旁邊就是高架：在平面
+  if(s.turn!=null&&!hit[3]&&s.go-s.turn<500){down=true;up=false;s.turn=null;s.climb=null;s.run=s.time=s.free=0}
   // 旁邊沒有平面道路的路段
   s.free=hit[3]&&m<25&&kmh>30?(s.free||0)+step:0
   if(s.free>200)up=true
@@ -264,10 +269,14 @@ function level(la,lo,t,step,alt,ok){
   if(s.run>2000&&s.run/s.time*3.6>75)up=true
   // 250 公尺內爬升或下降約 6 公尺：上下匝道
   if(ok){s.h=s.h===undefined?alt:s.h+(alt-s.h)*.35;alt=s.h;s.alt=(s.alt||[]).filter(q=>s.x-q[0]<250);const lo=Math.min(alt,...s.alt.map(q=>q[1])),hi=Math.max(alt,...s.alt.map(q=>q[1]));s.alt.push([s.x,alt])
-    if(alt-lo>=5.5&&hi-alt<2)s.climb=s.x;else if(hi-alt>=5.5){up=false;s.climb=null;s.free=s.run=s.time=0;s.alt=[[s.x,alt]]}}
+    if(alt-lo>=5.5&&hi-alt<2){s.climb=s.x;down=false}else if(hi-alt>=5.5){s.fall=s.x;up=false;s.climb=null;s.free=s.run=s.time=0;s.alt=[[s.x,alt]]}}
   // 爬升後 600 公尺內加速到平面道路少見的車速，才算上了高架（避免一般上坡誤判）
   s.quick=kmh>66?(s.quick||0)+dt:0
   if(s.climb!=null&&s.x-s.climb<600&&s.quick>=4)up=true
+  // 下降後 600 公尺內慢到 35 以下：下匝道後的平面道路
+  if(s.fall!=null&&s.x-s.fall<600&&kmh<35){down=true;s.fall=null}
+  // 車速像快速道路，或已判定在高架上，就不再認定在平面
+  if(up||s.quick>=4)down=false
   // 停下超過 20 秒可能是紅燈，回到不確定
   s.stop=kmh<5?(s.stop||0)+dt:0
   if(s.stop>20)up=false}
@@ -336,7 +345,7 @@ document.addEventListener('visibilitychange',()=>{stayOn()
   if(running&&!demo&&document.visibilityState==='visible'){good=rewatched=Date.now();asked=miss=0;listen()}})
 
 function reset(){clearInterval(timer);if(watch!==null)navigator.geolocation.clearWatch(watch)
-  watch=null;up=false;road={};pos=head=kmh=lock=sec=done=null;$('start').hidden=true;running=true;good=rewatched=Date.now();lastT=asked=miss=0;road1='';draw(null);stayOn()}
+  watch=null;up=down=false;road={};pos=head=kmh=lock=sec=done=null;$('start').hidden=true;running=true;good=rewatched=Date.now();lastT=asked=miss=0;road1='';draw(null);stayOn()}
 function fail(m){running=false;clearInterval(timer);if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;$('start').hidden=false;$('msg').textContent=m}
 $('go').onclick=()=>{demo=false
   if(!navigator.geolocation)return fail('這個瀏覽器不支援定位。')
@@ -384,6 +393,6 @@ Promise.all([get('points.json'),get('sections.json'),get('decks.json').catch(()=
   const n=k=>a.filter(c=>c[8]===k).length,m=n('m')
   $('msg').textContent=`已載入 ${n('f')} 個測速點、${n('p')} 個科技執法點、${m} 個移動式地點`;$('go').disabled=$('demo').disabled=false
   if(self!==top)runDemo()
-  if(window.TEST)TEST.up=()=>up
+  if(window.TEST){TEST.up=()=>up;TEST.down=()=>down}
 }).catch(()=>{$('msg').textContent='測速點載入失敗，請連上網路後重新開啟。'})
 }</script></body></html>
